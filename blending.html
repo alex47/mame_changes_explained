@@ -183,7 +183,7 @@ multiply(a, b):
 <p>In MAME, rain and smoke are therefore too bright, and everything behind the frame of the health bars is too dark.</p>
 <h2 id="last-quad-of-an-object">Last quad of an object</h2>
 <p>An object is a group of quads that the game sends together. Based on tests, its last quad gets the blend mode of the next object, unless a command in between waits until this quad is finished. Its light level, alpha and brightness bits stay the same. Most likely, the Zeus chip reads the next object while it still draws this quad.</p>
-<p>In the endings of Jax and Jarek, a white cloud turns grey when Sonya drops her walkie-talkie. The game sends it right after the cloud, without a wait. The walkie-talkie has lighting, so the cloud gets lighting too. In MAME, the cloud stays white.</p>
+<p>In the endings of <a href="comparison-mortal-kombat-4.html#endings-jax">Jax</a> and <a href="comparison-mortal-kombat-4.html#endings-jarek">Jarek</a>, a white cloud turns grey when Sonya drops her walkie-talkie. The game sends it right after the cloud, without a wait. The walkie-talkie has lighting, so the cloud gets lighting too. In MAME, the cloud stays white.</p>
 <ul>
 <li>Two commands wait: 0x1A, and 0x00, which loads a palette or microcode.</li>
 <li>A change within an object does not affect the quads before it.</li>
