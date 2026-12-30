@@ -1,34 +1,36 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Memory access</title>
 <style>
-body{display:flex;gap:2em;margin:0;font-family:system-ui,sans-serif}
-nav{flex:0 0 320px;position:sticky;top:0;height:100vh;overflow:auto;background:#f0f0f0;font-size:14px;line-height:1.35}
-nav a{display:flex;gap:10px;padding:8px 12px;background:#f0f0f0;color:#1b1b1b;text-decoration:none}
-nav b{flex:0 0 1.4em;text-align:right;font-weight:400;color:#595959}
-nav a:hover{background:#dcdcdc}
-nav a:focus-visible{outline:2px solid #2457c5;outline-offset:-2px}
+:root{color-scheme:dark}   /* a bright page makes the pictures look too dark */
+body{display:flex;gap:2em;margin:0;font-family:system-ui,sans-serif;background:#1c1c1c;color:#e4e4e4}
+a{color:#8ab4f8}
+nav{flex:0 0 320px;position:sticky;top:0;height:100vh;overflow:auto;background:#262626;font-size:14px;line-height:1.35}
+nav a{display:flex;gap:10px;padding:8px 12px;background:#262626;color:#e4e4e4;text-decoration:none}
+nav b{flex:0 0 1.4em;text-align:right;font-weight:400;color:#a6a6a6}
+nav a:hover{background:#3a3a3a}
+nav a:focus-visible{outline:2px solid #8ab4f8;outline-offset:-2px}
 nav a[aria-current]{background:#2457c5;color:#fff}
 nav a[aria-current] b{color:inherit}
-nav hr{margin:12px;border:0;border-top:1px solid #b0b0b0}
+nav hr{margin:12px;border:0;border-top:1px solid #4a4a4a}
 main{flex:1;min-width:0;padding:0 1em 2em 0;line-height:1.5}
 .toc{flex:0 0 170px;box-sizing:border-box;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;padding:24px 16px 0 0;font-size:14px;line-height:1.35}
 main:has(+.toc) figure:last-child{min-height:calc(100vh - 98px)}   /* so that the last heading can reach the top as well */
 .toc p{margin:0 0 6px;font-weight:700}
-.toc a{display:block;padding:6px 12px;border-left:2px solid #d0d0d0;color:#444;text-decoration:none}
-.toc a:hover{color:#1b1b1b;border-color:#767676}
+.toc a{display:block;padding:6px 12px;border-left:2px solid #444;color:#bdbdbd;text-decoration:none}
+.toc a:hover{color:#fff;border-color:#8c8c8c}
 .toc div{display:none}
 .toc [aria-current]+div{display:block}
 .toc div a{padding:3px 8px 3px 26px;font-size:13px}
-.toc a[aria-current]{border-color:#2457c5;color:#2457c5;font-weight:600}
+.toc a[aria-current]{border-color:#8ab4f8;color:#8ab4f8;font-weight:600}
 h1{margin:20px 0 16px;line-height:1.2}
 h2{margin:28px 0 12px;font-size:22px;line-height:1.2}
 h3{margin:20px 0 8px;font-size:18px;line-height:1.2}
 h4{margin:16px 0 8px;font-size:16px;font-weight:400;line-height:1.2}
 p,pre,table,ul{margin:0 0 16px}
 h1+p{margin-bottom:28px}
-pre{background:#f0f0f0;padding:16px;font-size:14px;overflow:auto}
+pre{background:#2a2a2a;padding:16px;font-size:14px;overflow:auto}
 table{border-collapse:collapse}
-th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #d0d0d0}
+th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #4a4a4a}
 .registers{width:100%;table-layout:fixed}
 .registers th{box-sizing:border-box}
 .registers th:nth-child(1){width:8%}
@@ -38,7 +40,7 @@ th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #d0d0d0}
 .registers th:nth-child(5){width:15%}
 .registers th:nth-child(6){width:14%}
 .used{font-weight:700}
-.unused{color:#767676}
+.unused{color:#9a9a9a}
 figure{margin:0 0 28px;max-width:1000px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,400px));gap:12px;max-width:none;align-content:start;font-size:14px}
 .three img{display:block;width:100%;height:auto;margin-bottom:6px}
