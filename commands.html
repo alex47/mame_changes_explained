@@ -79,7 +79,7 @@ img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image
 <main>
 <h1>Commands</h1>
 <p>The game controls the Zeus chip with commands, each with a number. MAME has <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L752-L955">a fixed list</a> of what each number does. The numbers differ between the games and even between versions of a game, so MAME needs special cases, for example for version 1.0 of Mortal Kombat 4. The Zeus chip has no such list. The game loads the instructions for each command into the Zeus chip (the microcode), and the number only says where they start. This change reads what a command does from the microcode.</p>
-<p>In the changed code: <code>zeus_read_microcode</code>, <code>zeus_fifo_process</code></p>
+<p>In the changed code: <a href="https://github.com/alex47/mame/blob/c91f8a38051d8378230ed626b897ddaed5c53d4d/src/mame/williams/midzeus_v.cpp#L668-L738"><code>zeus_read_microcode</code></a>, <a href="https://github.com/alex47/mame/blob/c91f8a38051d8378230ed626b897ddaed5c53d4d/src/mame/williams/midzeus_v.cpp#L748-L880"><code>zeus_fifo_process</code></a></p>
 <h2 id="command-numbers">Command numbers</h2>
 <p>The games use different numbers for the same commands. One number can also do two things, depending on the microcode that is loaded:</p>
 <table>

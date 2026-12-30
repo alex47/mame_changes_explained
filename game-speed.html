@@ -79,7 +79,7 @@ img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image
 <main>
 <h1>Game speed</h1>
 <p>MAME shows 56.665 frames per second. Based on <a href="index.html#how-it-was-checked">tests</a>, the arcade hardware shows 56.356. The speed of the games depends on this number, so both run about 0.5% too fast in MAME.</p>
-<p>In the changed code: <code>midzeus</code>, <code>zeus_register_update</code></p>
+<p>In the changed code: <a href="https://github.com/alex47/mame/blob/c91f8a38051d8378230ed626b897ddaed5c53d4d/src/mame/williams/midzeus.cpp#L1406-L1438"><code>midzeus</code></a>, <a href="https://github.com/alex47/mame/blob/c91f8a38051d8378230ed626b897ddaed5c53d4d/src/mame/williams/midzeus_v.cpp#L533-L655"><code>zeus_register_update</code></a></p>
 <h2 id="size-of-a-frame">Size of a frame</h2>
 <p>The games send the size of a frame in the upper halves of <a href="registers.html#0xC6">registers 0xC6</a> (529) and <a href="registers.html#0xCA">0xCA</a> (278). MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L707-L708">uses them as the total width and height</a>. They are the numbers of the last column and the last row, counted from 0. This change therefore uses a total size of 530 x 279:</p>
 <pre>MAME:         66.6667 MHz / 8 / (529 * 278) = 56.665

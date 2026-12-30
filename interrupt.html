@@ -80,7 +80,7 @@ img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image
 <h1>Interrupt</h1>
 <p>The interrupt is the signal on which the game prepares the next frame. MAME raises it 3 rows too late, and both games then draw the background in a different way. The gun flashes of Invasion are therefore black, and the sky has the wrong colour in five endings of Mortal Kombat 4. This change raises the interrupt 3 rows earlier.</p>
 <p>Depends on: <a href="depth.html">Depth</a></p>
-<p>In the changed code: <code>rearm_vsync</code></p>
+<p>In the changed code: <a href="https://github.com/alex47/mame/blob/c91f8a38051d8378230ed626b897ddaed5c53d4d/src/mame/williams/midzeus.cpp#L272-L275"><code>rearm_vsync</code></a></p>
 <h2 id="row-of-the-interrupt">Row of the interrupt</h2>
 <p>MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus.cpp#L259-L267">raises the interrupt at the row in register 0xC8</a>, which is 259 in both games. Right after the interrupt, the game reads the current row from <a href="registers.html#0xF2">register 0xF2</a>:</p>
 <ul>
