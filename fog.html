@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fog</title>
+<style>
+body{display:flex;gap:2em;margin:0;font-family:system-ui,sans-serif}
+nav{flex:0 0 320px;position:sticky;top:0;height:100vh;overflow:auto;background:#f0f0f0;font-size:14px;line-height:1.35}
+nav a{display:flex;gap:10px;padding:8px 12px;background:#f0f0f0;color:#1b1b1b;text-decoration:none}
+nav b{flex:0 0 1.4em;text-align:right;font-weight:400;color:#595959}
+nav a:hover{background:#dcdcdc}
+nav a:focus-visible{outline:2px solid #2457c5;outline-offset:-2px}
+nav a[aria-current]{background:#2457c5;color:#fff}
+nav a[aria-current] b{color:inherit}
+nav hr{margin:12px;border:0;border-top:1px solid #b0b0b0}
+main{flex:1;min-width:0;padding:0 1em 2em 0;line-height:1.5}
+.toc{flex:0 0 170px;box-sizing:border-box;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;padding:24px 16px 0 0;font-size:14px;line-height:1.35}
+main:has(+.toc) figure:last-child{min-height:calc(100vh - 98px)}   /* so that the last heading can reach the top as well */
+.toc p{margin:0 0 6px;font-weight:700}
+.toc a{display:block;padding:6px 12px;border-left:2px solid #d0d0d0;color:#444;text-decoration:none}
+.toc a:hover{color:#1b1b1b;border-color:#767676}
+.toc div{display:none}
+.toc [aria-current]+div{display:block}
+.toc div a{padding:3px 8px 3px 26px;font-size:13px}
+.toc a[aria-current]{border-color:#2457c5;color:#2457c5;font-weight:600}
+h1{margin:20px 0 16px;line-height:1.2}
+h2{margin:28px 0 12px;font-size:22px;line-height:1.2}
+h3{margin:20px 0 8px;font-size:18px;line-height:1.2}
+h4{margin:16px 0 8px;font-size:16px;font-weight:400;line-height:1.2}
+p,pre,table,ul{margin:0 0 16px}
+h1+p{margin-bottom:28px}
+pre{background:#f0f0f0;padding:16px;font-size:14px;overflow:auto}
+table{border-collapse:collapse}
+th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #d0d0d0}
+.registers{width:100%;table-layout:fixed}
+.registers th{box-sizing:border-box}
+.registers th:nth-child(1){width:8%}
+.registers th:nth-child(2){width:20%}
+.registers th:nth-child(3){width:18%}
+.registers th:nth-child(4){width:15%}
+.registers th:nth-child(5){width:15%}
+.registers th:nth-child(6){width:14%}
+.used{font-weight:700}
+.unused{color:#767676}
+figure{margin:0 0 28px;max-width:1000px}
+.compare-controls{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.compare-controls input{flex:1;min-width:0}
+.compare-controls p{flex:1;margin:0}
+.compare-controls button{display:flex;gap:7px;align-items:center;justify-content:center;width:84px;padding:4px 8px;font:inherit}
+.compare-controls .sound{width:36px;height:33px;padding:0}
+img-comparison-slider{display:block;width:100%;--divider-width:3px;--divider-shadow:0 0 5px #000}
+img-comparison-slider svg{filter:drop-shadow(0 0 3px #000)}
+img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image-rendering:pixelated}
+</style></head><body>
+<nav>
+<a href="index.html"><b></b><span>Overview</span></a>
+<a href="comparison-mortal-kombat-4.html"><b></b><span>Comparison - Mortal Kombat 4</span></a>
+<a href="comparison-invasion.html"><b></b><span>Comparison - Invasion</span></a>
+<a href="open-points.html"><b></b><span>Open points</span></a>
+<hr>
+<a href="commands.html"><b>1</b><span>Commands</span></a>
+<a href="projection.html"><b>2</b><span>Projection</span></a>
+<a href="rasterization.html"><b>3</b><span>Rasterization</span></a>
+<a href="culling.html"><b>4</b><span>Culling</span></a>
+<a href="depth.html"><b>5</b><span>Depth</span></a>
+<a href="textures.html"><b>6</b><span>Textures</span></a>
+<a href="blending.html"><b>7</b><span>Blending</span></a>
+<a href="lighting.html"><b>8</b><span>Lighting</span></a>
+<a href="fog.html" aria-current=page><b>9</b><span>Fog</span></a>
+<a href="solid-colours.html"><b>10</b><span>Solid colours</span></a>
+<a href="interrupt.html"><b>11</b><span>Interrupt</span></a>
+<a href="memory-access.html"><b>12</b><span>Memory access</span></a>
+<a href="game-speed.html"><b>13</b><span>Game speed</span></a>
+<a href="registers.html"><b>14</b><span>Registers</span></a>
+</nav>
+<script>document.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})</script>
+<main>
+<h1>Fog</h1>
+<p>Fog is still a <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1431">TODO in MAME's code</a>. Phil Bennett, who tested the Zeus chip on a real arcade machine, also lists it among the things that MAME does not get right (<a href="https://siliconpr0n.org/media/mtvre/2018-03-14_Reverse_Engineering_Zeus_Part_1.pdf#page=4">Reverse Engineering Midway Zeus, page 4</a>).</p>
+<p>In MAME, quads have the same brightness at any depth. This change makes them fade to black with increasing depth.</p>
+<p>Depends on: <a href="blending.html">Blending</a></p>
+<p>In the changed code: <code>render_poly</code></p>
+<h2 id="fog-factor">Fog factor</h2>
+<p>Based on <a href="index.html#how-it-was-checked">tests</a>, the Zeus chip multiplies the colour of each pixel by a fog factor, which is calculated from the <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1303-L1313">depth of the pixel</a>. It is 255 for the nearest pixels and 0 for the furthest:</p>
+<pre>fog_factor = 255 - depth / 128    // rounded down after dividing</pre>
+<p>This is the upper 8 bits of the 15-bit depth, inverted. The 3dfx Voodoo chip from the same time can calculate fog in the same way (see <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/devices/video/voodoo_render.cpp#L1953-L1955">MAME's Voodoo code</a> and the <a href="https://sstfb.sourceforge.net/doc/voodoo_graphics.pdf.gz">manual</a>, page 39). It uses the upper 8 bits of its 16-bit depth.</p>
+<p>The fog factor reaches 0 at the end of the depth range. The well on the continue screen and some scenery in Invasion extend beyond it, so they fade to black before they are left out (see <a href="culling.html#quads-that-are-too-far-away">Culling</a>).</p>
+<h2 id="quads-with-fog">Quads with fog</h2>
+<p>The blend mode decides which quads have fog, and how many of its steps use it (see <a href="blending.html">Blending</a>). Mortal Kombat 4 multiplies by the fog factor three times, Invasion once:</p>
+<table>
+<tr><th>Depth</th><td>0</td><td>8192</td><td>16384</td><td>24576</td><td>32767</td></tr>
+<tr><th>Fog factor</th><td>255</td><td>191</td><td>127</td><td>63</td><td>0</td></tr>
+<tr><th>Brightness from fog alone in Mortal Kombat 4</th><td>98.8%</td><td>41.5%</td><td>12.2%</td><td>1.5%</td><td>0%</td></tr>
+<tr><th>Brightness from fog alone in Invasion</th><td>99.6%</td><td>74.6%</td><td>49.6%</td><td>24.6%</td><td>0%</td></tr>
+</table>
+<p>The percentages show the effect of the factors before rounding down in each step.</p>
+<p>Even at depth 0, each multiplication reduces the brightness slightly, because the highest fog factor is 255 and the Zeus chip divides by 256.</p>
+<h2 id="earlier-work">Earlier work</h2>
+<p>blahm1d's <a href="https://github.com/mamedev/mame/pull/16325">pull request 16325</a> also adds fog to the well on the continue screen, with a fitted formula for each vertex. In this change, the blend mode decides which quads have fog, and the fog factor is calculated for each pixel.</p>
+
+</main>
+</body></html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Projection</title>
+<style>
+body{display:flex;gap:2em;margin:0;font-family:system-ui,sans-serif}
+nav{flex:0 0 320px;position:sticky;top:0;height:100vh;overflow:auto;background:#f0f0f0;font-size:14px;line-height:1.35}
+nav a{display:flex;gap:10px;padding:8px 12px;background:#f0f0f0;color:#1b1b1b;text-decoration:none}
+nav b{flex:0 0 1.4em;text-align:right;font-weight:400;color:#595959}
+nav a:hover{background:#dcdcdc}
+nav a:focus-visible{outline:2px solid #2457c5;outline-offset:-2px}
+nav a[aria-current]{background:#2457c5;color:#fff}
+nav a[aria-current] b{color:inherit}
+nav hr{margin:12px;border:0;border-top:1px solid #b0b0b0}
+main{flex:1;min-width:0;padding:0 1em 2em 0;line-height:1.5}
+.toc{flex:0 0 170px;box-sizing:border-box;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;padding:24px 16px 0 0;font-size:14px;line-height:1.35}
+main:has(+.toc) figure:last-child{min-height:calc(100vh - 98px)}   /* so that the last heading can reach the top as well */
+.toc p{margin:0 0 6px;font-weight:700}
+.toc a{display:block;padding:6px 12px;border-left:2px solid #d0d0d0;color:#444;text-decoration:none}
+.toc a:hover{color:#1b1b1b;border-color:#767676}
+.toc div{display:none}
+.toc [aria-current]+div{display:block}
+.toc div a{padding:3px 8px 3px 26px;font-size:13px}
+.toc a[aria-current]{border-color:#2457c5;color:#2457c5;font-weight:600}
+h1{margin:20px 0 16px;line-height:1.2}
+h2{margin:28px 0 12px;font-size:22px;line-height:1.2}
+h3{margin:20px 0 8px;font-size:18px;line-height:1.2}
+h4{margin:16px 0 8px;font-size:16px;font-weight:400;line-height:1.2}
+p,pre,table,ul{margin:0 0 16px}
+h1+p{margin-bottom:28px}
+pre{background:#f0f0f0;padding:16px;font-size:14px;overflow:auto}
+table{border-collapse:collapse}
+th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #d0d0d0}
+.registers{width:100%;table-layout:fixed}
+.registers th{box-sizing:border-box}
+.registers th:nth-child(1){width:8%}
+.registers th:nth-child(2){width:20%}
+.registers th:nth-child(3){width:18%}
+.registers th:nth-child(4){width:15%}
+.registers th:nth-child(5){width:15%}
+.registers th:nth-child(6){width:14%}
+.used{font-weight:700}
+.unused{color:#767676}
+figure{margin:0 0 28px;max-width:1000px}
+.compare-controls{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.compare-controls input{flex:1;min-width:0}
+.compare-controls p{flex:1;margin:0}
+.compare-controls button{display:flex;gap:7px;align-items:center;justify-content:center;width:84px;padding:4px 8px;font:inherit}
+.compare-controls .sound{width:36px;height:33px;padding:0}
+img-comparison-slider{display:block;width:100%;--divider-width:3px;--divider-shadow:0 0 5px #000}
+img-comparison-slider svg{filter:drop-shadow(0 0 3px #000)}
+img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image-rendering:pixelated}
+</style></head><body>
+<nav>
+<a href="index.html"><b></b><span>Overview</span></a>
+<a href="comparison-mortal-kombat-4.html"><b></b><span>Comparison - Mortal Kombat 4</span></a>
+<a href="comparison-invasion.html"><b></b><span>Comparison - Invasion</span></a>
+<a href="open-points.html"><b></b><span>Open points</span></a>
+<hr>
+<a href="commands.html"><b>1</b><span>Commands</span></a>
+<a href="projection.html" aria-current=page><b>2</b><span>Projection</span></a>
+<a href="rasterization.html"><b>3</b><span>Rasterization</span></a>
+<a href="culling.html"><b>4</b><span>Culling</span></a>
+<a href="depth.html"><b>5</b><span>Depth</span></a>
+<a href="textures.html"><b>6</b><span>Textures</span></a>
+<a href="blending.html"><b>7</b><span>Blending</span></a>
+<a href="lighting.html"><b>8</b><span>Lighting</span></a>
+<a href="fog.html"><b>9</b><span>Fog</span></a>
+<a href="solid-colours.html"><b>10</b><span>Solid colours</span></a>
+<a href="interrupt.html"><b>11</b><span>Interrupt</span></a>
+<a href="memory-access.html"><b>12</b><span>Memory access</span></a>
+<a href="game-speed.html"><b>13</b><span>Game speed</span></a>
+<a href="registers.html"><b>14</b><span>Registers</span></a>
+</nav>
+<script>document.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})</script>
+<main>
+<h1>Projection</h1>
+<p>In MAME, the picture is 1 to 2 pixels too far to the right, and some edges are in the wrong row or column. This change calculates the same positions as the Zeus chip.</p>
+<p>In the changed code: <code>zeus_draw_quad</code>, <code>zeus_reciprocal</code></p>
+<h2 id="centre-of-the-screen">Centre of the screen</h2>
+<p>MAME uses <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1161-L1162">a fixed centre</a> of 200.5 for x and 128.5 for y. The game sends the centre in <a href="registers.html#0x78">registers 0x78 and 0x7A</a>, and based on <a href="index.html#how-it-was-checked">tests</a>, the Zeus chip uses these values:</p>
+<table>
+<tr><th></th><th>MAME</th><th>Mortal Kombat 4</th><th>Invasion</th></tr>
+<tr><td>x</td><td>200.5</td><td>199.5</td><td>199</td></tr>
+<tr><td>y</td><td>128.5</td><td>128</td><td>128</td></tr>
+</table>
+<p>When Mortal Kombat 4 starts, it first sends MAME's values, 200.5 and 128.5. It then immediately replaces them with 199.5 and 128. In Invasion, 199 is the middle of the <a href="#drawing-area">drawing area</a>, which is 398 pixels wide.</p>
+<p>This change reads the centre from the registers.</p>
+<h2 id="precision-of-the-position">Precision of the position</h2>
+<p>MAME keeps the fraction of a position, so a vertex can be between two rows. Based on tests, the Zeus chip truncates the position, so every vertex is on a whole row:</p>
+<table>
+<tr><th></th><th>Mortal Kombat 4</th><th>Invasion</th></tr>
+<tr><td>x</td><td>1/16 pixel</td><td>whole pixels</td></tr>
+<tr><td>y</td><td>whole rows</td><td>whole rows</td></tr>
+<tr><td>depth</td><td>whole numbers</td><td>whole numbers</td></tr>
+</table>
+<p>Every edge therefore starts and ends on a whole row. <a href="rasterization.html">Rasterization</a> explains what this means for the covered pixels.</p>
+<p>The values that the games send fit this. Mortal Kombat 4 sends the centre as 3192, which is 16 times 199.5. Invasion sends whole pixels: 199.</p>
+<p>This change reads the precision of x from bit 2 of <a href="registers.html#0x04">register 0x04</a> (see <a href="rasterization.html#precision-of-x">Rasterization</a>), which MAME ignores.</p>
+<p>The Zeus chip keeps x and y of a vertex in one 32-bit register, with 16 bits for each. With 1/16 pixel, only an x from -2048 to just below 2048 fits. Based on tests, any other x continues at the other end: 2050 becomes -2046. The difference in x between two vertices wraps in the same way. A quad far outside the screen can therefore appear on it for one frame. This change wraps x in the same way. The width of a row is assumed to wrap too.</p>
+<h2 id="scale-of-the-picture">Scale of the picture</h2>
+<p>The scale sets how large the picture is. MAME always <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1157">uses 512</a>. Both games send the same scale, so the size of the picture stays the same. This change reads it from <a href="registers.html#0x6C">register 0x6C</a>. The value there fits, but it could not be confirmed that the Zeus chip uses this register:</p>
+<pre>x_on_screen = centre + scale * x / depth</pre>
+<h2 id="division-by-the-depth">Division by the depth</h2>
+<p>MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1157-L1160">divides x and y</a> of each vertex by its depth with floating-point numbers. Based on tests, the Zeus chip does not divide exactly. It seems to look up the result in a small table and to estimate the values in between. Such tables were common at the time: the PlayStation and the Nintendo 64 also have one for 1&nbsp;/&nbsp;x (in MAME: <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/devices/cpu/psx/gte.cpp#L300">gte.cpp</a> and <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/devices/cpu/rsp/rspdiv.h#L3">rspdiv.h</a>).</p>
+<p>The result is off by up to 0.03%. At the edge of the screen, this moves a vertex by up to 0.06 pixels. Because the position is truncated, this can be enough to put it in another row or column.</p>
+<p>This change calculates the same results. It also uses them for the steps along edges and rows (see <a href="rasterization.html#edges">Rasterization</a>).</p>
+<p>The calculation in detail: x and y are multiplied by 1&nbsp;/&nbsp;depth. The depth is written as (1 + n) * 2^k, with n between 0 and 1. The table holds 65 values of 1 / (1 + n), with interpolation between them. If n is below 1/64, 1 - n is used instead.</p>
+<h2 id="rounding">Rounding</h2>
+<p>MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1094-L1097">rounds x, y and depth to steps of 1/2</a> before the division and calls this a "Rounding hack". This change removes the rounding, because the results match the Zeus chip without it.</p>
+<h2 id="16-bit-positions">16-bit positions</h2>
+<p>The position of a quad has three values: x, y and z, in <a href="registers.html#0x70">registers 0x70, 0x72 and 0x74</a>. In each register, the upper 16 bits are the whole number and the lower 16 bits are the fraction.</p>
+<ul>
+<li><b>If the game sends 16 bits</b> (only a new position): MAME uses them as the whole number and <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L627-L637">sets the fraction to 0</a>. Based on tests, the Zeus chip puts the same 16 bits in both halves. For example, 0x0002 becomes 0x00020002, not 0x00020000 as in MAME.</li>
+<li><b>If the game sends 32 bits</b> (a position together with a rotation matrix): they fill the whole register. MAME already does this correctly.</li>
+</ul>
+<p>The game sends the whole number to the lower half of the register (0x70). This only works if the Zeus chip also writes it to the upper half.</p>
+<p>In MAME, quads with 16-bit positions are therefore slightly in the wrong place, for example the blood in Mortal Kombat 4. This change fills both halves.</p>
+<h2 id="drawing-area">Drawing area</h2>
+<p>MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L714-L716">draws to the whole visible picture</a>, which is 400 pixels wide. The game sends the size of the drawing area in <a href="registers.html#0x48">register 0x48</a>. It is 400 pixels wide in Mortal Kombat 4 and 398 in Invasion. Based on tests, the last two columns of Invasion stay black. Only a clear covers all 400 (see <a href="interrupt.html">Interrupt</a>).</p>
+<p>This change uses the register. It also takes the width of the visible picture from <a href="registers.html#0xCE">register 0xCE</a>. MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L710">calculates it from register 0xC6</a>, which gives the same 400 pixels.</p>
+
+</main>
+</body></html>

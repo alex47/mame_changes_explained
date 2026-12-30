@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lighting</title>
+<style>
+body{display:flex;gap:2em;margin:0;font-family:system-ui,sans-serif}
+nav{flex:0 0 320px;position:sticky;top:0;height:100vh;overflow:auto;background:#f0f0f0;font-size:14px;line-height:1.35}
+nav a{display:flex;gap:10px;padding:8px 12px;background:#f0f0f0;color:#1b1b1b;text-decoration:none}
+nav b{flex:0 0 1.4em;text-align:right;font-weight:400;color:#595959}
+nav a:hover{background:#dcdcdc}
+nav a:focus-visible{outline:2px solid #2457c5;outline-offset:-2px}
+nav a[aria-current]{background:#2457c5;color:#fff}
+nav a[aria-current] b{color:inherit}
+nav hr{margin:12px;border:0;border-top:1px solid #b0b0b0}
+main{flex:1;min-width:0;padding:0 1em 2em 0;line-height:1.5}
+.toc{flex:0 0 170px;box-sizing:border-box;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;padding:24px 16px 0 0;font-size:14px;line-height:1.35}
+main:has(+.toc) figure:last-child{min-height:calc(100vh - 98px)}   /* so that the last heading can reach the top as well */
+.toc p{margin:0 0 6px;font-weight:700}
+.toc a{display:block;padding:6px 12px;border-left:2px solid #d0d0d0;color:#444;text-decoration:none}
+.toc a:hover{color:#1b1b1b;border-color:#767676}
+.toc div{display:none}
+.toc [aria-current]+div{display:block}
+.toc div a{padding:3px 8px 3px 26px;font-size:13px}
+.toc a[aria-current]{border-color:#2457c5;color:#2457c5;font-weight:600}
+h1{margin:20px 0 16px;line-height:1.2}
+h2{margin:28px 0 12px;font-size:22px;line-height:1.2}
+h3{margin:20px 0 8px;font-size:18px;line-height:1.2}
+h4{margin:16px 0 8px;font-size:16px;font-weight:400;line-height:1.2}
+p,pre,table,ul{margin:0 0 16px}
+h1+p{margin-bottom:28px}
+pre{background:#f0f0f0;padding:16px;font-size:14px;overflow:auto}
+table{border-collapse:collapse}
+th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #d0d0d0}
+.registers{width:100%;table-layout:fixed}
+.registers th{box-sizing:border-box}
+.registers th:nth-child(1){width:8%}
+.registers th:nth-child(2){width:20%}
+.registers th:nth-child(3){width:18%}
+.registers th:nth-child(4){width:15%}
+.registers th:nth-child(5){width:15%}
+.registers th:nth-child(6){width:14%}
+.used{font-weight:700}
+.unused{color:#767676}
+figure{margin:0 0 28px;max-width:1000px}
+.compare-controls{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.compare-controls input{flex:1;min-width:0}
+.compare-controls p{flex:1;margin:0}
+.compare-controls button{display:flex;gap:7px;align-items:center;justify-content:center;width:84px;padding:4px 8px;font:inherit}
+.compare-controls .sound{width:36px;height:33px;padding:0}
+img-comparison-slider{display:block;width:100%;--divider-width:3px;--divider-shadow:0 0 5px #000}
+img-comparison-slider svg{filter:drop-shadow(0 0 3px #000)}
+img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image-rendering:pixelated}
+</style></head><body>
+<nav>
+<a href="index.html"><b></b><span>Overview</span></a>
+<a href="comparison-mortal-kombat-4.html"><b></b><span>Comparison - Mortal Kombat 4</span></a>
+<a href="comparison-invasion.html"><b></b><span>Comparison - Invasion</span></a>
+<a href="open-points.html"><b></b><span>Open points</span></a>
+<hr>
+<a href="commands.html"><b>1</b><span>Commands</span></a>
+<a href="projection.html"><b>2</b><span>Projection</span></a>
+<a href="rasterization.html"><b>3</b><span>Rasterization</span></a>
+<a href="culling.html"><b>4</b><span>Culling</span></a>
+<a href="depth.html"><b>5</b><span>Depth</span></a>
+<a href="textures.html"><b>6</b><span>Textures</span></a>
+<a href="blending.html"><b>7</b><span>Blending</span></a>
+<a href="lighting.html" aria-current=page><b>8</b><span>Lighting</span></a>
+<a href="fog.html"><b>9</b><span>Fog</span></a>
+<a href="solid-colours.html"><b>10</b><span>Solid colours</span></a>
+<a href="interrupt.html"><b>11</b><span>Interrupt</span></a>
+<a href="memory-access.html"><b>12</b><span>Memory access</span></a>
+<a href="game-speed.html"><b>13</b><span>Game speed</span></a>
+<a href="registers.html"><b>14</b><span>Registers</span></a>
+</nav>
+<script>document.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})</script>
+<main>
+<h1>Lighting</h1>
+<p>Lighting is still a <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1121-L1127">TODO in MAME's code</a>.</p>
+<p>MAME stores the light data it gets from the game but never uses it, so everything is <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1135">drawn at full brightness</a>. This change makes the brightness depend on the direction of the light.</p>
+<p>Depends on: <a href="blending.html">Blending</a></p>
+<p>In the changed code: <code>zeus_light_level</code></p>
+<h2 id="light-table">Light table</h2>
+<p>The light table says how bright a vertex is, depending on how directly it faces the light. The game supplies it, with 128 light levels from 0 to 255. MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L460-L464">stores the address of the table</a> in Mortal Kombat 4 but never reads it, and <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L482">ignores it</a> in Invasion.</p>
+<p>MAME already has everything else that is needed: the <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1121-L1127">vertex normal</a>, the <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L819-L821">rotation matrix</a> and the <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L893-L895">light vector</a>.</p>
+<p>Based on <a href="index.html#how-it-was-checked">tests</a>, the Zeus chip compares the direction of the vertex with the direction of the light. The result is an index in the light table: 0 to 63 if the vertex faces the light, 64 to 127 if it faces away. The light tables of both games show this too: the light levels continue smoothly from index 127 to 0, but jump between 63 and 64. Between the vertices, the light level changes gradually:</p>
+<pre>for each vertex:
+    rotated_normal = rotate(vertex_normal, rotation_matrix) >> 10
+    dot_product = dot(rotated_normal, light_vector) >> 16
+
+    index = dot_product & 127    // -64 to -1 become 64 to 127
+
+    if index is even:
+        index = index + 1
+
+    vertex_light_level = light_table[index]
+
+for each pixel:
+    light_level = round(interpolate(vertex_light_level))    // rounded to the nearest whole light level</pre>
+<p>Based on tests, the Zeus chip does not limit the index. If the light is too strong, the index continues at the other end of the table: the spots that face the light most directly become darker, and those that face away most directly become brighter. In Mortal Kombat 4, this happens on Sub-Zero's ice clone.</p>
+<p>Both games normally avoid this. Full light would give index 64, one too many. Mortal Kombat 4 makes every light weaker by 0.01, where 1 is full light. Invasion uses 1020, where 1024 is full light. With a limit in the Zeus chip, this would most likely not be necessary.</p>
+<h2 id="odd-indexes-only">Odd indexes only</h2>
+<p>Based on tests, the Zeus chip only uses odd indexes. It rounds an even index up to the next odd one, so 50 and 51 both give the light level at index 51.</p>
+<p>For example, the Zeus chip only uses the bold light levels in this part of one of Scorpion's light tables:</p>
+<table>
+<tr><th>Index</th><td class=unused>48</td><td class=used>49</td><td class=unused>50</td><td class=used>51</td><td class=unused>52</td><td class=used>53</td><td class=unused>54</td><td class=used>55</td></tr>
+<tr><th>Light level</th><td class=unused>168</td><td class=used>171</td><td class=unused>175</td><td class=used>179</td><td class=unused>182</td><td class=used>186</td><td class=unused>189</td><td class=used>193</td></tr>
+</table>
+<p>Most likely, the Zeus chip reads the light table 16 bits at a time, like a palette. That is two light levels at once, and it only uses the second one, at the odd index.</p>
+<h2 id="lit-quads">Lit quads</h2>
+<p>The blend mode decides which quads are lit, and how many of its steps use the light level (see <a href="blending.html">Blending</a>).</p>
+<h2 id="earlier-work">Earlier work</h2>
+<p>blahm1d proposed lighting with the light table in <a href="https://github.com/mamedev/mame/pull/16325">pull request 16325</a>, and this change builds on it. There, a fixed list of light tables and textures decides what is lit, and fitted curves correct the brightness. In this change, the blend mode decides what is lit and how often the light level is applied, in the same way for both games.</p>
+
+</main>
+</body></html>

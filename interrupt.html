@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Interrupt</title>
+<style>
+body{display:flex;gap:2em;margin:0;font-family:system-ui,sans-serif}
+nav{flex:0 0 320px;position:sticky;top:0;height:100vh;overflow:auto;background:#f0f0f0;font-size:14px;line-height:1.35}
+nav a{display:flex;gap:10px;padding:8px 12px;background:#f0f0f0;color:#1b1b1b;text-decoration:none}
+nav b{flex:0 0 1.4em;text-align:right;font-weight:400;color:#595959}
+nav a:hover{background:#dcdcdc}
+nav a:focus-visible{outline:2px solid #2457c5;outline-offset:-2px}
+nav a[aria-current]{background:#2457c5;color:#fff}
+nav a[aria-current] b{color:inherit}
+nav hr{margin:12px;border:0;border-top:1px solid #b0b0b0}
+main{flex:1;min-width:0;padding:0 1em 2em 0;line-height:1.5}
+.toc{flex:0 0 170px;box-sizing:border-box;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;padding:24px 16px 0 0;font-size:14px;line-height:1.35}
+main:has(+.toc) figure:last-child{min-height:calc(100vh - 98px)}   /* so that the last heading can reach the top as well */
+.toc p{margin:0 0 6px;font-weight:700}
+.toc a{display:block;padding:6px 12px;border-left:2px solid #d0d0d0;color:#444;text-decoration:none}
+.toc a:hover{color:#1b1b1b;border-color:#767676}
+.toc div{display:none}
+.toc [aria-current]+div{display:block}
+.toc div a{padding:3px 8px 3px 26px;font-size:13px}
+.toc a[aria-current]{border-color:#2457c5;color:#2457c5;font-weight:600}
+h1{margin:20px 0 16px;line-height:1.2}
+h2{margin:28px 0 12px;font-size:22px;line-height:1.2}
+h3{margin:20px 0 8px;font-size:18px;line-height:1.2}
+h4{margin:16px 0 8px;font-size:16px;font-weight:400;line-height:1.2}
+p,pre,table,ul{margin:0 0 16px}
+h1+p{margin-bottom:28px}
+pre{background:#f0f0f0;padding:16px;font-size:14px;overflow:auto}
+table{border-collapse:collapse}
+th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #d0d0d0}
+.registers{width:100%;table-layout:fixed}
+.registers th{box-sizing:border-box}
+.registers th:nth-child(1){width:8%}
+.registers th:nth-child(2){width:20%}
+.registers th:nth-child(3){width:18%}
+.registers th:nth-child(4){width:15%}
+.registers th:nth-child(5){width:15%}
+.registers th:nth-child(6){width:14%}
+.used{font-weight:700}
+.unused{color:#767676}
+figure{margin:0 0 28px;max-width:1000px}
+.compare-controls{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.compare-controls input{flex:1;min-width:0}
+.compare-controls p{flex:1;margin:0}
+.compare-controls button{display:flex;gap:7px;align-items:center;justify-content:center;width:84px;padding:4px 8px;font:inherit}
+.compare-controls .sound{width:36px;height:33px;padding:0}
+img-comparison-slider{display:block;width:100%;--divider-width:3px;--divider-shadow:0 0 5px #000}
+img-comparison-slider svg{filter:drop-shadow(0 0 3px #000)}
+img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image-rendering:pixelated}
+</style></head><body>
+<nav>
+<a href="index.html"><b></b><span>Overview</span></a>
+<a href="comparison-mortal-kombat-4.html"><b></b><span>Comparison - Mortal Kombat 4</span></a>
+<a href="comparison-invasion.html"><b></b><span>Comparison - Invasion</span></a>
+<a href="open-points.html"><b></b><span>Open points</span></a>
+<hr>
+<a href="commands.html"><b>1</b><span>Commands</span></a>
+<a href="projection.html"><b>2</b><span>Projection</span></a>
+<a href="rasterization.html"><b>3</b><span>Rasterization</span></a>
+<a href="culling.html"><b>4</b><span>Culling</span></a>
+<a href="depth.html"><b>5</b><span>Depth</span></a>
+<a href="textures.html"><b>6</b><span>Textures</span></a>
+<a href="blending.html"><b>7</b><span>Blending</span></a>
+<a href="lighting.html"><b>8</b><span>Lighting</span></a>
+<a href="fog.html"><b>9</b><span>Fog</span></a>
+<a href="solid-colours.html"><b>10</b><span>Solid colours</span></a>
+<a href="interrupt.html" aria-current=page><b>11</b><span>Interrupt</span></a>
+<a href="memory-access.html"><b>12</b><span>Memory access</span></a>
+<a href="game-speed.html"><b>13</b><span>Game speed</span></a>
+<a href="registers.html"><b>14</b><span>Registers</span></a>
+</nav>
+<script>document.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})</script>
+<main>
+<h1>Interrupt</h1>
+<p>The interrupt is the signal on which the game prepares the next frame. MAME raises it 3 rows too late, and both games then draw the background in a different way. The gun flashes of Invasion are therefore black, and the sky has the wrong colour in five endings of Mortal Kombat 4. This change raises the interrupt 3 rows earlier.</p>
+<p>Depends on: <a href="depth.html">Depth</a></p>
+<p>In the changed code: <code>rearm_vsync</code></p>
+<h2 id="row-of-the-interrupt">Row of the interrupt</h2>
+<p>MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus.cpp#L259-L267">raises the interrupt at the row in register 0xC8</a>, which is 259 in both games. Right after the interrupt, the game reads the current row from <a href="registers.html#0xF2">register 0xF2</a>:</p>
+<ul>
+<li><b>Row 256:</b> it clears the frame buffer.</li>
+<li><b>Any other row:</b> it draws a quad with a solid colour that fills the screen.</li>
+</ul>
+<p>Row 256 is the first one after the visible picture. Based on <a href="index.html#how-it-was-checked">tests</a>, both games clear the frame buffer on the arcade hardware. In Invasion, the gun flashes are bright and 400 pixels wide. A fill would be black and only 398 pixels wide. In Mortal Kombat 4, a clear and a fill give the sky in five endings a different blue (see <a href="#difference-between-clear-and-fill">below</a>), and the arcade hardware shows the one of the clear. This change therefore raises the interrupt at row 256. The interrupt could also come at row 259 while register 0xF2 still shows 256, but both games would look the same.</p>
+<h2 id="difference-between-clear-and-fill">Difference between clear and fill</h2>
+<p><b>Mortal Kombat 4:</b> a clear shows exactly the colour of the background. For a fill, the game sends twice the colour, because the Zeus chip halves it again (see <a href="solid-colours.html#background">Solid colours</a>). It cannot send more than 31, so this only works for colours up to 15.</p>
+<p>Only the sky in five endings is brighter (Kai, Sonya, Jax, Jarek and Raiden), with a blue of 18:</p>
+<pre>fill in MAME:                       min(18 * 2, 31) = 31        // too bright
+fill with the Solid colours change: min(18 * 2, 31) / 2 = 15    // too dark
+clear:                              18</pre>
+<p><b>Invasion:</b> the game uses a third frame buffer for the gun flashes. A clear makes it white or green, depending on a setting of the game. For a fill, the game always sends black.</p>
+<h2 id="flashing-light">Flashing light</h2>
+<p>With this change, the whole screen flashes brightly after shots in Invasion, up to 7 times per second. This can be a problem for people who are sensitive to flashing light.</p>
+<h2 id="earlier-work">Earlier work</h2>
+<p><a href="https://github.com/mamedev/mame/pull/16178">Pull request 16178</a> moved the interrupt to row 259, because the backgrounds were black at row 256. The reason was that MAME always clears to black. The Depth change corrects this (see <a href="depth.html#clearing-the-frame-buffer">Depth</a>).</p>
+
+</main>
+</body></html>

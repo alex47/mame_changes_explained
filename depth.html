@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Depth</title>
+<style>
+body{display:flex;gap:2em;margin:0;font-family:system-ui,sans-serif}
+nav{flex:0 0 320px;position:sticky;top:0;height:100vh;overflow:auto;background:#f0f0f0;font-size:14px;line-height:1.35}
+nav a{display:flex;gap:10px;padding:8px 12px;background:#f0f0f0;color:#1b1b1b;text-decoration:none}
+nav b{flex:0 0 1.4em;text-align:right;font-weight:400;color:#595959}
+nav a:hover{background:#dcdcdc}
+nav a:focus-visible{outline:2px solid #2457c5;outline-offset:-2px}
+nav a[aria-current]{background:#2457c5;color:#fff}
+nav a[aria-current] b{color:inherit}
+nav hr{margin:12px;border:0;border-top:1px solid #b0b0b0}
+main{flex:1;min-width:0;padding:0 1em 2em 0;line-height:1.5}
+.toc{flex:0 0 170px;box-sizing:border-box;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;padding:24px 16px 0 0;font-size:14px;line-height:1.35}
+main:has(+.toc) figure:last-child{min-height:calc(100vh - 98px)}   /* so that the last heading can reach the top as well */
+.toc p{margin:0 0 6px;font-weight:700}
+.toc a{display:block;padding:6px 12px;border-left:2px solid #d0d0d0;color:#444;text-decoration:none}
+.toc a:hover{color:#1b1b1b;border-color:#767676}
+.toc div{display:none}
+.toc [aria-current]+div{display:block}
+.toc div a{padding:3px 8px 3px 26px;font-size:13px}
+.toc a[aria-current]{border-color:#2457c5;color:#2457c5;font-weight:600}
+h1{margin:20px 0 16px;line-height:1.2}
+h2{margin:28px 0 12px;font-size:22px;line-height:1.2}
+h3{margin:20px 0 8px;font-size:18px;line-height:1.2}
+h4{margin:16px 0 8px;font-size:16px;font-weight:400;line-height:1.2}
+p,pre,table,ul{margin:0 0 16px}
+h1+p{margin-bottom:28px}
+pre{background:#f0f0f0;padding:16px;font-size:14px;overflow:auto}
+table{border-collapse:collapse}
+th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #d0d0d0}
+.registers{width:100%;table-layout:fixed}
+.registers th{box-sizing:border-box}
+.registers th:nth-child(1){width:8%}
+.registers th:nth-child(2){width:20%}
+.registers th:nth-child(3){width:18%}
+.registers th:nth-child(4){width:15%}
+.registers th:nth-child(5){width:15%}
+.registers th:nth-child(6){width:14%}
+.used{font-weight:700}
+.unused{color:#767676}
+figure{margin:0 0 28px;max-width:1000px}
+.compare-controls{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.compare-controls input{flex:1;min-width:0}
+.compare-controls p{flex:1;margin:0}
+.compare-controls button{display:flex;gap:7px;align-items:center;justify-content:center;width:84px;padding:4px 8px;font:inherit}
+.compare-controls .sound{width:36px;height:33px;padding:0}
+img-comparison-slider{display:block;width:100%;--divider-width:3px;--divider-shadow:0 0 5px #000}
+img-comparison-slider svg{filter:drop-shadow(0 0 3px #000)}
+img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image-rendering:pixelated}
+</style></head><body>
+<nav>
+<a href="index.html"><b></b><span>Overview</span></a>
+<a href="comparison-mortal-kombat-4.html"><b></b><span>Comparison - Mortal Kombat 4</span></a>
+<a href="comparison-invasion.html"><b></b><span>Comparison - Invasion</span></a>
+<a href="open-points.html"><b></b><span>Open points</span></a>
+<hr>
+<a href="commands.html"><b>1</b><span>Commands</span></a>
+<a href="projection.html"><b>2</b><span>Projection</span></a>
+<a href="rasterization.html"><b>3</b><span>Rasterization</span></a>
+<a href="culling.html"><b>4</b><span>Culling</span></a>
+<a href="depth.html" aria-current=page><b>5</b><span>Depth</span></a>
+<a href="textures.html"><b>6</b><span>Textures</span></a>
+<a href="blending.html"><b>7</b><span>Blending</span></a>
+<a href="lighting.html"><b>8</b><span>Lighting</span></a>
+<a href="fog.html"><b>9</b><span>Fog</span></a>
+<a href="solid-colours.html"><b>10</b><span>Solid colours</span></a>
+<a href="interrupt.html"><b>11</b><span>Interrupt</span></a>
+<a href="memory-access.html"><b>12</b><span>Memory access</span></a>
+<a href="game-speed.html"><b>13</b><span>Game speed</span></a>
+<a href="registers.html"><b>14</b><span>Registers</span></a>
+</nav>
+<script>document.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})</script>
+<main>
+<h1>Depth</h1>
+<p>In Mortal Kombat 4, some quads are slightly too far away in MAME and partly hidden by others. This change draws them at the correct depth. In Invasion, the depth of the quads stays the same.</p>
+<p>In the changed code: <code>zeus_draw_quad</code>, <code>zeus_fill_screen</code>, <code>zeus_clear</code></p>
+<h2 id="depth-scale">Depth scale</h2>
+<p>The microcode multiplies the depth of every vertex by the depth scale, a number just below 1. Every depth therefore becomes slightly lower. MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L932-L938">ignores the depth scale</a>.</p>
+<p>Both games send it with a <a href="commands.html">command</a> when they start. The value is 0x7FFF, which stands for 0x7FFF / 0x8000 = 0.99997.</p>
+<h2 id="depth-offset">Depth offset</h2>
+<p>The depth offset in <a href="registers.html#0x7E">register 0x7E</a> moves a quad nearer to the camera or further away. Mortal Kombat 4 uses it, for example, to draw a shadow in front of the floor.</p>
+<p>MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1209">only uses the upper half of the register</a>. Based on <a href="index.html#how-it-was-checked">tests</a>, the Zeus chip uses the whole register:</p>
+<ul>
+<li><b>If the lower half is 0xFFFF</b>, it makes up for the depth scale, and the depth is correct in MAME. Invasion always sends this.</li>
+<li><b>If the lower half is 0</b>, the depth becomes 1 lower. Mortal Kombat 4 sends this for shadows, smoke and text, so they are 1 too far away in MAME.</li>
+</ul>
+<p>This change calculates the depth of a vertex from the depth scale and the whole register:</p>
+<pre>depth = (depth_offset + 2 * depth_scale * depth) >> 16    // depth_offset: register 0x7E, signed</pre>
+<p>For example, 0xFFD00000 moves a quad nearer by 49, not by 48 as in MAME.</p>
+<p>This was confirmed for two values, 0xFFD00000 and 0xFFCC0000. The others are assumed to work the same way.</p>
+<h2 id="background">Background</h2>
+<p>If the game fills the screen with the <a href="solid-colours.html#background">background</a>, it sends the depth in registers 0x18 to 0x1E, one for each vertex. MAME ignores it and <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L617">always uses 32767</a>, the same as the furthest quads.</p>
+<p>Based on tests, the background has a depth of 65535 on the Zeus chip, the same number that the game sends, so it is behind every quad. This change uses the depth from the registers.</p>
+<p>The picture stays the same, because MAME already <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1313">draws every quad over the background</a>.</p>
+<h2 id="clearing-the-frame-buffer">Clearing the frame buffer</h2>
+<p>The game can also clear the frame buffer instead of filling the screen (see <a href="interrupt.html">Interrupt</a>). It then sends the colour and the depth in registers 0xB0 and 0xB2, followed by 0x0207F440 in <a href="registers.html#0x8E">register 0x8E</a>. The command for the clear says which area of which frame buffer to clear.</p>
+<p>MAME ignores the colour and the depth, and <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L920-L923">always clears to black</a> with a depth of 32767. It also only recognizes clears of the first two frame buffers. This change uses the values that the game sends and clears the area that the command says. It therefore also clears the third frame buffer, which Invasion uses for its gun flashes.</p>
+
+</main>
+</body></html>

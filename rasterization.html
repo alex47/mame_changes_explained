@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rasterization</title>
+<style>
+body{display:flex;gap:2em;margin:0;font-family:system-ui,sans-serif}
+nav{flex:0 0 320px;position:sticky;top:0;height:100vh;overflow:auto;background:#f0f0f0;font-size:14px;line-height:1.35}
+nav a{display:flex;gap:10px;padding:8px 12px;background:#f0f0f0;color:#1b1b1b;text-decoration:none}
+nav b{flex:0 0 1.4em;text-align:right;font-weight:400;color:#595959}
+nav a:hover{background:#dcdcdc}
+nav a:focus-visible{outline:2px solid #2457c5;outline-offset:-2px}
+nav a[aria-current]{background:#2457c5;color:#fff}
+nav a[aria-current] b{color:inherit}
+nav hr{margin:12px;border:0;border-top:1px solid #b0b0b0}
+main{flex:1;min-width:0;padding:0 1em 2em 0;line-height:1.5}
+.toc{flex:0 0 170px;box-sizing:border-box;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;padding:24px 16px 0 0;font-size:14px;line-height:1.35}
+main:has(+.toc) figure:last-child{min-height:calc(100vh - 98px)}   /* so that the last heading can reach the top as well */
+.toc p{margin:0 0 6px;font-weight:700}
+.toc a{display:block;padding:6px 12px;border-left:2px solid #d0d0d0;color:#444;text-decoration:none}
+.toc a:hover{color:#1b1b1b;border-color:#767676}
+.toc div{display:none}
+.toc [aria-current]+div{display:block}
+.toc div a{padding:3px 8px 3px 26px;font-size:13px}
+.toc a[aria-current]{border-color:#2457c5;color:#2457c5;font-weight:600}
+h1{margin:20px 0 16px;line-height:1.2}
+h2{margin:28px 0 12px;font-size:22px;line-height:1.2}
+h3{margin:20px 0 8px;font-size:18px;line-height:1.2}
+h4{margin:16px 0 8px;font-size:16px;font-weight:400;line-height:1.2}
+p,pre,table,ul{margin:0 0 16px}
+h1+p{margin-bottom:28px}
+pre{background:#f0f0f0;padding:16px;font-size:14px;overflow:auto}
+table{border-collapse:collapse}
+th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #d0d0d0}
+.registers{width:100%;table-layout:fixed}
+.registers th{box-sizing:border-box}
+.registers th:nth-child(1){width:8%}
+.registers th:nth-child(2){width:20%}
+.registers th:nth-child(3){width:18%}
+.registers th:nth-child(4){width:15%}
+.registers th:nth-child(5){width:15%}
+.registers th:nth-child(6){width:14%}
+.used{font-weight:700}
+.unused{color:#767676}
+figure{margin:0 0 28px;max-width:1000px}
+.compare-controls{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.compare-controls input{flex:1;min-width:0}
+.compare-controls p{flex:1;margin:0}
+.compare-controls button{display:flex;gap:7px;align-items:center;justify-content:center;width:84px;padding:4px 8px;font:inherit}
+.compare-controls .sound{width:36px;height:33px;padding:0}
+img-comparison-slider{display:block;width:100%;--divider-width:3px;--divider-shadow:0 0 5px #000}
+img-comparison-slider svg{filter:drop-shadow(0 0 3px #000)}
+img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image-rendering:pixelated}
+</style></head><body>
+<nav>
+<a href="index.html"><b></b><span>Overview</span></a>
+<a href="comparison-mortal-kombat-4.html"><b></b><span>Comparison - Mortal Kombat 4</span></a>
+<a href="comparison-invasion.html"><b></b><span>Comparison - Invasion</span></a>
+<a href="open-points.html"><b></b><span>Open points</span></a>
+<hr>
+<a href="commands.html"><b>1</b><span>Commands</span></a>
+<a href="projection.html"><b>2</b><span>Projection</span></a>
+<a href="rasterization.html" aria-current=page><b>3</b><span>Rasterization</span></a>
+<a href="culling.html"><b>4</b><span>Culling</span></a>
+<a href="depth.html"><b>5</b><span>Depth</span></a>
+<a href="textures.html"><b>6</b><span>Textures</span></a>
+<a href="blending.html"><b>7</b><span>Blending</span></a>
+<a href="lighting.html"><b>8</b><span>Lighting</span></a>
+<a href="fog.html"><b>9</b><span>Fog</span></a>
+<a href="solid-colours.html"><b>10</b><span>Solid colours</span></a>
+<a href="interrupt.html"><b>11</b><span>Interrupt</span></a>
+<a href="memory-access.html"><b>12</b><span>Memory access</span></a>
+<a href="game-speed.html"><b>13</b><span>Game speed</span></a>
+<a href="registers.html"><b>14</b><span>Registers</span></a>
+</nav>
+<script>document.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})</script>
+<main>
+<h1>Rasterization</h1>
+<p>In MAME, thin quads can have gaps, and the texture at the edge of a quad can be slightly off. This change draws the same pixels as the Zeus chip, with the same part of the texture.</p>
+<p>Depends on: <a href="projection.html">Projection</a></p>
+<p>In the changed code: <code>zeus_draw_polygon</code>, <code>render_poly</code></p>
+<h2 id="edges">Edges</h2>
+<p>MAME covers a row if its centre is inside the quad. On the Zeus chip, every vertex is on a whole row (see <a href="projection.html">Projection</a>). The quad therefore reaches from the row of its highest vertex to the row of its lowest one, including both.</p>
+<p>Along each edge, x, the texture coordinates u and v, the depth and the light level change from row to row. A step is how much a value changes from one row to the next. MAME calculates it with floating-point numbers. Based on <a href="index.html#how-it-was-checked">tests</a>, the Zeus chip stores it with limited precision, so each step is slightly off. This small error adds up over many rows and can decide whether a pixel at the edge is covered.</p>
+<p>The steps are rounded down on a left edge and up on a right edge:</p>
+<pre>step  = (value_at_bottom_vertex - value_at_top_vertex) / rows
+value = value_at_top_vertex + row * step</pre>
+<p>This change reads the precision from <a href="registers.html#0x6E">register 0x6E</a>. The value there fits, but it could not be confirmed that the Zeus chip uses this register.</p>
+<h2 id="rows-with-a-vertex">Rows with a vertex</h2>
+<p>Every step is slightly off, so an edge does not end exactly at its vertex. In the row where it ends, there are two slightly different positions. Based on tests, the Zeus chip uses both:</p>
+<ul>
+<li><b>The vertex itself</b> decides which pixels are covered, and gives the values at the start of the row.</li>
+<li><b>The end of the edge</b> is used to calculate the steps from pixel to pixel, and the correction of u and v (see <a href="#start-of-the-texture">Start of the texture</a>).</li>
+</ul>
+<h2 id="covered-pixels">Covered pixels</h2>
+<p>MAME draws quads <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1226">with a general renderer</a>, which covers a pixel if its centre is inside the quad. A thin quad can miss every centre in a row, which leaves a gap.</p>
+<p>Based on tests, the Zeus chip also covers a pixel if the quad ends just before its centre, up to a quarter of a pixel. A row that is at least half a pixel wide therefore always covers a pixel. A row of 3/8 pixel or less stays empty.</p>
+<p>In each row, this change moves both edges inwards by a quarter of a pixel and covers every pixel from one to the other:</p>
+<pre>left  = truncate(left_edge)  + 1/4    // to 1/8 pixel
+right = truncate(right_edge) - 1/4
+
+if left > right:
+    the row is empty
+else:
+    first_pixel = floor(left)
+    last_pixel  = floor(right)</pre>
+<p>For example, a row reaches from x = 10.6 to x = 11.3. In MAME, it is empty, because the centres of the pixels are at 10.5 and 11.5. With this change, it covers pixels 10 and 11:</p>
+<pre>left  = 10.5  + 1/4 = 10.75    // first pixel: 10
+right = 11.25 - 1/4 = 11       // last pixel: 11</pre>
+<p>This change calculates itself which pixels each row covers. MAME's general renderer then draws these rows.</p>
+<p>In some rows, the two edges have crossed: the left edge is to the right of the right one. MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/devices/video/poly.h#L1299-L1301">swaps them</a> and draws the pixels between them. Based on tests, the Zeus chip does not:</p>
+<ul>
+<li><b>If both edges are still in the same pixel</b>, it leaves this row empty.</li>
+<li><b>If they are in different pixels</b>, it also leaves out all rows below.</li>
+</ul>
+<p>This is why nearly all quads that face away are not visible (see <a href="culling.html">Culling</a>).</p>
+<p>If a quad crosses itself, a row can have two separate parts. This change draws both.</p>
+<p>MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1172-L1178">moves the rightmost and the lowest vertices</a> slightly, and <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1237-L1261">adds a row and a column</a> to the background, so that no pixels are missing there. This change needs neither.</p>
+<h2 id="precision-of-x">Precision of x</h2>
+<p>This change reads the precision of x from bit 2 of <a href="registers.html#0x04">register 0x04</a>. The bit fits every quad in both games, but it could not be confirmed that the Zeus chip uses it. Mortal Kombat 4 uses 1/16 pixel, Invasion uses whole pixels. Based on tests, this also changes which part of a pixel x stands for:</p>
+<ul>
+<li><b>1/16 pixel:</b> x = 10 is the left side of pixel 10, and x = 10.5 is its centre.</li>
+<li><b>Whole pixels:</b> x = 10 is the centre of pixel 10.</li>
+</ul>
+<p>If the game uses whole pixels, this change therefore adds half a pixel to x. The covered pixels are then calculated in the same way for both.</p>
+<p>If the game fills the screen with the <a href="solid-colours.html">background</a>, this change draws it like any other quad. Both games use whole pixels for it. The right edge of the background is at x = 399. With 1/16 pixel, this would be the left side of the last column, so this column would stay empty.</p>
+<h2 id="start-of-the-texture">Start of the texture</h2>
+<p>The left edge of a quad is rarely exactly at the centre of a pixel. MAME always corrects u and v for this difference. Based on tests, the Zeus chip only does this in one of two cases:</p>
+<ul>
+<li><b>If the precision of x is 1/16 pixel</b>, it corrects u and v.</li>
+<li><b>If x is in whole pixels</b>, the first pixel shows u and v of the edge itself. A correction would show texels from outside the quad's part of the texture, for example as coloured lines at the edges of narrow quads.</li>
+</ul>
+<p>This change does the same:</p>
+<pre>width  = truncate(right_edge) - truncate(left_edge)     // to the precision of x
+u_step = (truncate(u_right) - truncate(u_left)) / width // to 1/128 texel
+u      = u_left
+if precision_of_x == 1/16 pixel:
+    u += (pixel_centre - left_edge) * u_step            // of the pixel with the edge</pre>
+<p>The same applies to v. Depth and light level are calculated in the same way, but without the correction. For their steps, the depth at both edges is truncated to a whole number, and the light level to 1/128.</p>
+<h2 id="rows-within-one-pixel">Rows within one pixel</h2>
+<p>A quad can be so narrow that both edges are in the same pixel. Based on tests, the Zeus chip then calculates no steps for this row. The pixel gets the values of the edge where drawing starts, without a correction of u and v.</p>
+<p>In rare cases, the row has a vertex just outside this pixel, and drawing starts at the vertex. This change then adds the steps of the last wider row, because these are the last ones that were calculated. That row can even belong to another quad. This is only based on a single pixel, and it is assumed that depth and light level follow the same rule.</p>
+<h2 id="drawing-from-right-to-left">Drawing from right to left</h2>
+<p>MAME draws every row from left to right. Based on tests, the Zeus chip draws a quad from right to left if any of its vertices is left of the screen (x &lt; 0). This can change single pixels, for two reasons:</p>
+<ul>
+<li><b>u and v</b> start at the right edge, so they are rounded differently.</li>
+<li><b>Depth and light level</b> are swapped between two neighbouring pixels: 0 and 1, 2 and 3, and so on. If the rightmost pixel of a row has no partner, it gets the values of the pixel to its left.</li>
+</ul>
+
+</main>
+</body></html>

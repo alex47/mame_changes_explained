@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Blending</title>
+<style>
+body{display:flex;gap:2em;margin:0;font-family:system-ui,sans-serif}
+nav{flex:0 0 320px;position:sticky;top:0;height:100vh;overflow:auto;background:#f0f0f0;font-size:14px;line-height:1.35}
+nav a{display:flex;gap:10px;padding:8px 12px;background:#f0f0f0;color:#1b1b1b;text-decoration:none}
+nav b{flex:0 0 1.4em;text-align:right;font-weight:400;color:#595959}
+nav a:hover{background:#dcdcdc}
+nav a:focus-visible{outline:2px solid #2457c5;outline-offset:-2px}
+nav a[aria-current]{background:#2457c5;color:#fff}
+nav a[aria-current] b{color:inherit}
+nav hr{margin:12px;border:0;border-top:1px solid #b0b0b0}
+main{flex:1;min-width:0;padding:0 1em 2em 0;line-height:1.5}
+.toc{flex:0 0 170px;box-sizing:border-box;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;padding:24px 16px 0 0;font-size:14px;line-height:1.35}
+main:has(+.toc) figure:last-child{min-height:calc(100vh - 98px)}   /* so that the last heading can reach the top as well */
+.toc p{margin:0 0 6px;font-weight:700}
+.toc a{display:block;padding:6px 12px;border-left:2px solid #d0d0d0;color:#444;text-decoration:none}
+.toc a:hover{color:#1b1b1b;border-color:#767676}
+.toc div{display:none}
+.toc [aria-current]+div{display:block}
+.toc div a{padding:3px 8px 3px 26px;font-size:13px}
+.toc a[aria-current]{border-color:#2457c5;color:#2457c5;font-weight:600}
+h1{margin:20px 0 16px;line-height:1.2}
+h2{margin:28px 0 12px;font-size:22px;line-height:1.2}
+h3{margin:20px 0 8px;font-size:18px;line-height:1.2}
+h4{margin:16px 0 8px;font-size:16px;font-weight:400;line-height:1.2}
+p,pre,table,ul{margin:0 0 16px}
+h1+p{margin-bottom:28px}
+pre{background:#f0f0f0;padding:16px;font-size:14px;overflow:auto}
+table{border-collapse:collapse}
+th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #d0d0d0}
+.registers{width:100%;table-layout:fixed}
+.registers th{box-sizing:border-box}
+.registers th:nth-child(1){width:8%}
+.registers th:nth-child(2){width:20%}
+.registers th:nth-child(3){width:18%}
+.registers th:nth-child(4){width:15%}
+.registers th:nth-child(5){width:15%}
+.registers th:nth-child(6){width:14%}
+.used{font-weight:700}
+.unused{color:#767676}
+figure{margin:0 0 28px;max-width:1000px}
+.compare-controls{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.compare-controls input{flex:1;min-width:0}
+.compare-controls p{flex:1;margin:0}
+.compare-controls button{display:flex;gap:7px;align-items:center;justify-content:center;width:84px;padding:4px 8px;font:inherit}
+.compare-controls .sound{width:36px;height:33px;padding:0}
+img-comparison-slider{display:block;width:100%;--divider-width:3px;--divider-shadow:0 0 5px #000}
+img-comparison-slider svg{filter:drop-shadow(0 0 3px #000)}
+img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image-rendering:pixelated}
+</style></head><body>
+<nav>
+<a href="index.html"><b></b><span>Overview</span></a>
+<a href="comparison-mortal-kombat-4.html"><b></b><span>Comparison - Mortal Kombat 4</span></a>
+<a href="comparison-invasion.html"><b></b><span>Comparison - Invasion</span></a>
+<a href="open-points.html"><b></b><span>Open points</span></a>
+<hr>
+<a href="commands.html"><b>1</b><span>Commands</span></a>
+<a href="projection.html"><b>2</b><span>Projection</span></a>
+<a href="rasterization.html"><b>3</b><span>Rasterization</span></a>
+<a href="culling.html"><b>4</b><span>Culling</span></a>
+<a href="depth.html"><b>5</b><span>Depth</span></a>
+<a href="textures.html"><b>6</b><span>Textures</span></a>
+<a href="blending.html" aria-current=page><b>7</b><span>Blending</span></a>
+<a href="lighting.html"><b>8</b><span>Lighting</span></a>
+<a href="fog.html"><b>9</b><span>Fog</span></a>
+<a href="solid-colours.html"><b>10</b><span>Solid colours</span></a>
+<a href="interrupt.html"><b>11</b><span>Interrupt</span></a>
+<a href="memory-access.html"><b>12</b><span>Memory access</span></a>
+<a href="game-speed.html"><b>13</b><span>Game speed</span></a>
+<a href="registers.html"><b>14</b><span>Registers</span></a>
+</nav>
+<script>document.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})</script>
+<main>
+<h1>Blending</h1>
+<p>A blend mode says how the colour of a quad is calculated: for example, whether light or fog makes it darker, and whether it is mixed with the picture behind it.</p>
+<p>In MAME, rain and smoke are too bright, and the colours behind shadows and effects are slightly wrong. MAME has <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1395-L1468">a separate formula for each blend mode</a>. This change replaces them with a single calculation that works for every blend mode of Mortal Kombat 4 and Invasion.</p>
+<p>In the changed code: <code>set_blend_mode</code>, <code>zeus_blend</code>, <code>blend_mode_changed</code></p>
+<h2 id="blend-modes">Blend modes</h2>
+<p>The game selects a blend mode for each quad in registers 0x5C and 0x5E. MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1211">only reads</a> register 0x5C and compares it with a list of <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L59-L66">eight known values</a>. Quads with any other value are drawn <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1461-L1467">without blending</a>.</p>
+<h2 id="steps">Steps</h2>
+<p>Based on <a href="index.html#how-it-was-checked">tests</a>, a blend mode is a list of up to four steps, which the Zeus chip runs one after another, separately for red, green and blue. A step can make a colour darker or mix two colours. The steps use these colours:</p>
+<ul>
+<li>source colour: the colour of the texture, or the solid colour of the quad</li>
+<li>destination: the colour in the frame buffer</li>
+</ul>
+<p>The colours are multiplied by these factors, which are values from 0 to 255:</p>
+<ul>
+<li>light level: the brightness from the light table (see <a href="lighting.html">Lighting</a>)</li>
+<li>fog factor: calculated from the depth of the pixel (see <a href="fog.html">Fog</a>)</li>
+<li>alpha: a value from <a href="registers.html#0x4E">register 0x4E</a>, the same for the whole quad. Some steps use one byte for all three colour channels. Others use a separate byte for red, green and blue.</li>
+</ul>
+<p>Step 1 multiplies the source colour by a factor, if there is one. Steps 2 to 4 are optional. They multiply the result by a factor or a colour, or add a colour to it.</p>
+<p>Every multiplication first halves the colour. A step can double its product again, so that the brightness is not lost.</p>
+<p><a href="registers.html#0x5C">Registers 0x5C</a> and <a href="registers.html#0x5E">0x5E</a> hold two steps each, starting with the lower half. The values themselves look like such a list: quads that fade with depth have the same step twice in a row (0xDD23). One bit of each step, bit 15, says whether another step follows.</p>
+<p>If step 1 is also the last step, the Zeus chip ignores the upper half of the register. For some health bars in Mortal Kombat 4, it still holds a step from an earlier blend mode.</p>
+<p>The bits of a step are listed under <a href="registers.html#0x5C">register 0x5C</a>.</p>
+<p>For example, the colours of the fighters in Mortal Kombat 4 are multiplied by the light level twice. Their blend mode is 0x4B23CB00:</p>
+<pre>0xCB00    // light level, double, another step follows
+0x4B23    // light level, double, last step</pre>
+<p>Transparent quads in Invasion are mixed with the colour behind them. Step 1 makes the quad darker. Step 2 makes the destination darker and keeps this product separately. Step 3 is assumed to add the two. Their blend mode is 0xC9B78800, with 0x00004076 in register 0x5E:</p>
+<pre>0x8800    // alpha, another step follows
+0xC9B7    // destination * second byte of alpha, double, another step follows
+0x4076    // add the product, double, last step</pre>
+<h2 id="brightness-bits">Brightness bits</h2>
+<p>After the last step, the colour can be too dark, for example because it was multiplied by the light level twice. The result can therefore be doubled, up to three times. The brightness bits in <a href="registers.html#0x04">register 0x04</a>, which MAME ignores, say how often:</p>
+<table>
+<tr><th>Value</th><th>Doubled</th><th>Brightness</th></tr>
+<tr><td>0</td><td>not at all</td><td>1×</td></tr>
+<tr><td>1</td><td>once</td><td>2×</td></tr>
+<tr><td>2</td><td>twice</td><td>4×</td></tr>
+<tr><td>3</td><td>three times</td><td>8×</td></tr>
+</table>
+<p>For example, Scorpion is drawn with a value of 1. At a light level of 179, this gives:</p>
+<pre>179 / 256     = 69.9%    // light level
+100% * 69.9%  = 69.9%    // step 1: multiply by the light level
+69.9% * 69.9% = 48.9%    // step 2: multiply by the light level again
+48.9% * 2     = 97.8%    // doubled once, because the value is 1</pre>
+<p>The percentages show the effect of the factors before rounding down in each step.</p>
+<p>Text in Mortal Kombat 4 uses one step without doubling, so it is halved. A value of 1 brings it back to full brightness. For additive effects, it also doubles the destination (see <a href="#additive-effects">Additive effects</a>).</p>
+<p>MAME's formulas for <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1454-L1460">shadows</a> and <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1446-L1452">transparent quads</a> always double once, whatever the game sends. For transparent quads, they only double the part of the destination. The others never double.</p>
+<h2 id="calculation">Calculation</h2>
+<p>Each step says what to multiply or add, whether to double the product, and whether another step follows. A step can also keep its product for a later step, as step 2 of the transparent quads in Invasion does.</p>
+<p>The complete calculation for each pixel:</p>
+<pre>result = source_colour    // from the texture, or the solid colour of the quad
+                          // (step 1 differs for solid colours, see <a href="solid-colours.html">Solid colours</a>)
+
+for each step:
+    continue  = bit 15       // last step or another step follows
+    double    = bit 14       // not doubled or doubled
+    factor    = bits 12-8    // light_level, fog_factor, alpha or none (counts as 256)
+    colour    = bits 7-6     // kept_product, destination, alpha or none
+    operand   = bits 5-4     // colour, factor or both
+    operation = bits 3-0     // multiply, add or keep
+
+    if operation is add:                          // operand is always both
+        result = result + multiply(colour, factor)
+    else if operation is keep:                    // operand is always both
+        kept_product = multiply(colour, factor)
+    else if operand is colour:
+        result = multiply(result, colour)
+    else if operand is factor:
+        result = multiply(result, factor)
+
+    if continue is 0:
+        stop
+
+result = result &lt;&lt; brightness_bits
+result = min(result, 255)
+
+
+multiply(a, b):
+    product = floor(floor(a / 2) * b / 256)
+
+    if double is 1:
+        product = product * 2
+
+    return product</pre>
+<h2 id="replaced-formulas">Replaced formulas</h2>
+<p>MAME has eight hardcoded blend modes with a separate formula for each. The calculation above replaces all of them, because it reads the steps from the blend mode:</p>
+<table>
+<tr><th>Value</th><th>MAME's name</th><th>Used for</th><th>Steps</th></tr>
+<tr><td>0x00000000</td><td>OPAQUE1</td><td>text and other 2D graphics in Mortal Kombat 4, quads without lighting and fog in Invasion</td><td>no factor</td></tr>
+<tr><td>0x4B23CB00</td><td>OPAQUE2</td><td>fighters and most of the stages in Mortal Kombat 4</td><td>light level, light level</td></tr>
+<tr><td>0x4B23DD00</td><td>OPAQUE3</td><td>nearly everything in Invasion</td><td>fog factor, light level</td></tr>
+<tr><td>0x00004800</td><td>OPAQUE4</td><td>text and other 2D graphics in Invasion</td><td>alpha</td></tr>
+<tr><td>0xDD23DD00, 0x40D3DD23</td><td>OPAQUE5</td><td>quads that fade with depth in Mortal Kombat 4</td><td>fog factor, fog factor, fog factor, alpha</td></tr>
+<tr><td>0x40B68800</td><td>ADD1</td><td>additive effects in Mortal Kombat 4, such as rain and smoke</td><td>alpha, add destination</td></tr>
+<tr><td>0xC9B78800, 0x00004076</td><td>ADD2</td><td>transparent quads in Invasion, such as glass</td><td>alpha, destination * second byte of alpha, add both</td></tr>
+<tr><td>0x4093C800</td><td>MUL1</td><td>shadows in Mortal Kombat 4</td><td>alpha, destination</td></tr>
+</table>
+<h2 id="additive-effects">Additive effects</h2>
+<p>MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1438-L1444">adds these effects to the destination</a> at full brightness. Based on tests, the Zeus chip adds them at half brightness, and the brightness bits then double the effect and the destination together:</p>
+<table>
+<tr><th>Brightness bits</th><th>Example</th><th>MAME</th><th>Zeus chip</th></tr>
+<tr><td>0</td><td>rain, smoke</td><td>effect + destination</td><td>effect / 2 + destination</td></tr>
+<tr><td>1</td><td>frame of the health bars</td><td>effect + destination</td><td>effect + destination * 2</td></tr>
+</table>
+<p>Text in Mortal Kombat 4 is halved in the same way, but the brightness bits double it again (see <a href="#brightness-bits">Brightness bits</a>). Rain and smoke are not doubled, so they stay at half brightness.</p>
+<p>In MAME, rain and smoke are therefore too bright, and everything behind the frame of the health bars is too dark.</p>
+<h2 id="last-quad-of-an-object">Last quad of an object</h2>
+<p>An object is a group of quads that the game sends together. Based on tests, its last quad gets the blend mode of the next object, unless a command in between waits until this quad is finished. Its light level, alpha and brightness bits stay the same. Most likely, the Zeus chip reads the next object while it still draws this quad.</p>
+<p>In the endings of Jax and Jarek, a white cloud turns grey when Sonya drops something. The game sends the dropped object right after the cloud, without a wait. This object has lighting, so the cloud gets lighting too. In MAME, the cloud stays white.</p>
+<ul>
+<li>Two commands wait: 0x1A, and 0x00, which loads a palette or microcode.</li>
+<li>A change within an object does not affect the quads before it.</li>
+<li>Invasion waits between objects, so nothing changes there.</li>
+</ul>
+<p>This was only seen on large quads. This change does the same for small ones, which may already be finished on the Zeus chip.</p>
+<h2 id="colour-conversion">Colour conversion</h2>
+<p>Textures store each colour channel as a number from 0 to 31 (5 bits), and so does the frame buffer, except for green (see <a href="#sixth-green-bit">Sixth green bit</a>). The calculation uses 0 to 255 (8 bits). MAME converts the brightest value, 31, to 255.</p>
+<p>The Zeus chip converts it to 248. The difference shows in the green of white pixels, because green is stored more precisely (see <a href="#sixth-green-bit">Sixth green bit</a>). Based on tests (<a href="https://siliconpr0n.org/media/mtvre/2018-03-14_Reverse_Engineering_Zeus_Part_1.pdf#page=14">page 14 of Phil Bennett's slides</a>), it is 62 out of 63. With MAME's conversion, it would be 63.</p>
+<p>The reason is how the three missing bits are filled. MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1351-L1353">uses a copy of the upper bits</a>, the Zeus chip uses zeros:</p>
+<table>
+<tr><th>5 bits</th><td>1</td><td>8</td><td>16</td><td>31</td></tr>
+<tr><th>MAME</th><td>8</td><td>66</td><td>132</td><td>255</td></tr>
+<tr><th>Zeus chip</th><td>8</td><td>64</td><td>128</td><td>248</td></tr>
+</table>
+<p>In MAME, some colours are therefore slightly too bright. This only shows when a colour is multiplied or mixed with another one, because the result is truncated to 5 bits at the end.</p>
+<h2 id="sixth-green-bit">Sixth green bit</h2>
+<p>MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1474-L1478">truncates each colour channel to 5 bits</a> when it writes a pixel to the frame buffer. The Zeus chip stores green more precisely, with a sixth bit. The same tests show 63 shades of green, but only 32 each of red and blue. For example:</p>
+<table>
+<tr><th>Green</th><td>96</td><td>100</td><td>104</td><td>108</td></tr>
+<tr><th>5 bits (MAME)</th><td>96</td><td>96</td><td>104</td><td>104</td></tr>
+<tr><th>6 bits (Zeus chip)</th><td>96</td><td>100</td><td>104</td><td>108</td></tr>
+</table>
+<p>The sixth bit is used by blend modes that read the destination. In MAME, green is therefore slightly off behind shadows and effects, such as the floor under a fighter or the stage behind smoke.</p>
+<p>Storing five bits each for red, green and blue leaves one bit free in each 16-bit pixel. The Zeus chip most likely uses it for the extra green bit. MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L335">ignores this bit</a>, but its code for the later Zeus 2 shows the same arrangement (<a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/devices/video/zeus2.h#L346-L349">conv_rgb565_to_rgb32</a>).</p>
+<p>This change keeps the extra bit separately for every pixel. A clear sets the extra green bit to 0.</p>
+<h2 id="earlier-work">Earlier work</h2>
+<p>blahm1d's <a href="https://github.com/mamedev/mame/pull/16325">pull request 16325</a> also makes additive effects darker, but by multiplying them by the light level. In this change, the light level does not affect them, and their brightness comes from the brightness bits.</p>
+
+</main>
+</body></html>

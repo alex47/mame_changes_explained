@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Registers</title>
+<style>
+body{display:flex;gap:2em;margin:0;font-family:system-ui,sans-serif}
+nav{flex:0 0 320px;position:sticky;top:0;height:100vh;overflow:auto;background:#f0f0f0;font-size:14px;line-height:1.35}
+nav a{display:flex;gap:10px;padding:8px 12px;background:#f0f0f0;color:#1b1b1b;text-decoration:none}
+nav b{flex:0 0 1.4em;text-align:right;font-weight:400;color:#595959}
+nav a:hover{background:#dcdcdc}
+nav a:focus-visible{outline:2px solid #2457c5;outline-offset:-2px}
+nav a[aria-current]{background:#2457c5;color:#fff}
+nav a[aria-current] b{color:inherit}
+nav hr{margin:12px;border:0;border-top:1px solid #b0b0b0}
+main{flex:1;min-width:0;padding:0 1em 2em 0;line-height:1.5}
+.toc{flex:0 0 170px;box-sizing:border-box;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;padding:24px 16px 0 0;font-size:14px;line-height:1.35}
+main:has(+.toc) figure:last-child{min-height:calc(100vh - 98px)}   /* so that the last heading can reach the top as well */
+.toc p{margin:0 0 6px;font-weight:700}
+.toc a{display:block;padding:6px 12px;border-left:2px solid #d0d0d0;color:#444;text-decoration:none}
+.toc a:hover{color:#1b1b1b;border-color:#767676}
+.toc div{display:none}
+.toc [aria-current]+div{display:block}
+.toc div a{padding:3px 8px 3px 26px;font-size:13px}
+.toc a[aria-current]{border-color:#2457c5;color:#2457c5;font-weight:600}
+h1{margin:20px 0 16px;line-height:1.2}
+h2{margin:28px 0 12px;font-size:22px;line-height:1.2}
+h3{margin:20px 0 8px;font-size:18px;line-height:1.2}
+h4{margin:16px 0 8px;font-size:16px;font-weight:400;line-height:1.2}
+p,pre,table,ul{margin:0 0 16px}
+h1+p{margin-bottom:28px}
+pre{background:#f0f0f0;padding:16px;font-size:14px;overflow:auto}
+table{border-collapse:collapse}
+th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #d0d0d0}
+.registers{width:100%;table-layout:fixed}
+.registers th{box-sizing:border-box}
+.registers th:nth-child(1){width:8%}
+.registers th:nth-child(2){width:20%}
+.registers th:nth-child(3){width:18%}
+.registers th:nth-child(4){width:15%}
+.registers th:nth-child(5){width:15%}
+.registers th:nth-child(6){width:14%}
+.used{font-weight:700}
+.unused{color:#767676}
+figure{margin:0 0 28px;max-width:1000px}
+.compare-controls{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.compare-controls input{flex:1;min-width:0}
+.compare-controls p{flex:1;margin:0}
+.compare-controls button{display:flex;gap:7px;align-items:center;justify-content:center;width:84px;padding:4px 8px;font:inherit}
+.compare-controls .sound{width:36px;height:33px;padding:0}
+img-comparison-slider{display:block;width:100%;--divider-width:3px;--divider-shadow:0 0 5px #000}
+img-comparison-slider svg{filter:drop-shadow(0 0 3px #000)}
+img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image-rendering:pixelated}
+</style></head><body>
+<nav>
+<a href="index.html"><b></b><span>Overview</span></a>
+<a href="comparison-mortal-kombat-4.html"><b></b><span>Comparison - Mortal Kombat 4</span></a>
+<a href="comparison-invasion.html"><b></b><span>Comparison - Invasion</span></a>
+<a href="open-points.html"><b></b><span>Open points</span></a>
+<hr>
+<a href="commands.html"><b>1</b><span>Commands</span></a>
+<a href="projection.html"><b>2</b><span>Projection</span></a>
+<a href="rasterization.html"><b>3</b><span>Rasterization</span></a>
+<a href="culling.html"><b>4</b><span>Culling</span></a>
+<a href="depth.html"><b>5</b><span>Depth</span></a>
+<a href="textures.html"><b>6</b><span>Textures</span></a>
+<a href="blending.html"><b>7</b><span>Blending</span></a>
+<a href="lighting.html"><b>8</b><span>Lighting</span></a>
+<a href="fog.html"><b>9</b><span>Fog</span></a>
+<a href="solid-colours.html"><b>10</b><span>Solid colours</span></a>
+<a href="interrupt.html"><b>11</b><span>Interrupt</span></a>
+<a href="memory-access.html"><b>12</b><span>Memory access</span></a>
+<a href="game-speed.html"><b>13</b><span>Game speed</span></a>
+<a href="registers.html" aria-current=page><b>14</b><span>Registers</span></a>
+</nav>
+<script>document.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})</script>
+<main>
+<h1>Registers</h1>
+<p>Lists the registers of the Zeus chip, as far as they are known from Mortal Kombat 4 and Invasion, the only two games that use it.</p>
+<p>MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L583-L603">marks some of them as unknown</a> and ignores others. Their meaning was worked out from tests, from the values that the games send, and from the microcode that the games load into the Zeus chip.</p>
+<p>Meanings marked with * fit these values and the microcode, but could not be confirmed.</p>
+<p><b>Before</b> shows what MAME does now, <b>After</b> what it does with these changes. <b>Before</b> links to MAME's code, <b>After</b> to the page that explains the change.</p>
+<p>Every register has 32 bits. If the game writes only 16 bits at a time, the upper half has the next odd number: 0x07 is the upper half of 0x06.</p>
+<p>Some registers get other values while the game starts. These are not listed.</p>
+<h2 id="quad">Quad</h2>
+<p>These registers describe the quad that is being drawn. If the game fills the screen with the background (see <a href="interrupt.html">Interrupt</a>), it writes all registers it needs. For other quads, it sends 0x00, 0x04 and 0x06, and the microcode fills the rest.</p>
+<h3 id="0x00">Register 0x00</h3>
+<p>Selects the texture of a quad, together with <a href="#0x06">register 0x06</a>, or its solid colour. The game sends it before the quads that use it.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>lower bits of the texture address</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L927">used</a></td><td>used</td></tr>
+<tr><td>15</td><td>unknown</td><td>0, 1</td><td>1 for some solid colours, without a visible effect</td><td>always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>14-10</td><td>red of the solid colour</td><td>0 to 31</td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1208">used</a></td><td>used</td></tr>
+<tr><td>9-5</td><td>green of the solid colour</td><td>0 to 31</td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1208">used</a></td><td>used</td></tr>
+<tr><td>4-0</td><td>blue of the solid colour</td><td>0 to 31</td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1208">used</a></td><td>used</td></tr>
+</table>
+<h3 id="0x02">Register 0x02</h3>
+<p>Selects whether a quad has a texture or a solid colour, in which row its texture starts, and whether it has transparent texels. The microcode fills it from the data of each quad.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-30</td><td>unknown</td><td>0 to 3</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>29</td><td>unknown</td><td>0, 1</td><td>0 for the background, otherwise 1</td><td>0 for the background and solid colours, otherwise 1</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>28-26</td><td>unknown</td><td>0 to 7</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>25</td><td>unknown</td><td>0, 1</td><td>always 0</td><td>0 for the background, otherwise 1 if the blend mode does not use the destination</td><td>ignored</td><td>ignored</td></tr>
+<tr><td rowspan="2">24</td><td rowspan="2">quad with a texture*</td><td>0: no</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1182">read from the data of the quad</a></td><td rowspan="2">read from the data of the quad, for the background from this register</td></tr>
+<tr><td>1: yes</td></tr>
+<tr><td>23</td><td>unknown</td><td>0, 1</td><td>always 0</td><td>0 for the background, otherwise 1</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>22-20</td><td>unknown</td><td>0 to 7</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td rowspan="3">19-18</td><td rowspan="3">quad with a solid colour*</td><td>0: no</td><td rowspan="3"></td><td rowspan="3"></td><td rowspan="3"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1323">read from the data of the quad</a></td><td rowspan="3">read from the data of the quad, for the background from this register</td></tr>
+<tr><td>3: yes</td></tr>
+<tr><td>1, 2: unknown</td></tr>
+<tr><td>17</td><td>unknown</td><td>0, 1</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td rowspan="2">16</td><td rowspan="2">transparent texels* (<a href="textures.html">see Textures</a>)</td><td>0: off</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1214">read from the data of the quad</a></td><td rowspan="2">read from the data of the quad, for the background from this register</td></tr>
+<tr><td>1: on</td></tr>
+<tr><td>15-0</td><td>first row of the texture*</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1186">read from the data of the quad</a></td><td>read from the data of the quad, for the background from this register</td></tr>
+</table>
+<h3 id="0x04">Register 0x04</h3>
+<p>Sets the depth test, the brightness and the precision of x and of the texture coordinates. The game sends it before the quads that use it.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-24</td><td>unknown</td><td>0 to 255</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td rowspan="4">23-16</td><td rowspan="4">unused bits of a texel (follows from <a href="#0x06">0x06</a>, bits 5-4)</td><td>0x00: 8-bit textures</td><td rowspan="4">only 0x00, 0xF0 and 0xFC</td><td rowspan="4">always 0x00</td><td rowspan="4">ignored</td><td rowspan="4">ignored</td></tr>
+<tr><td>0xF0: 4-bit textures</td></tr>
+<tr><td>0xFC: 2-bit textures</td></tr>
+<tr><td>0x01 to 0xEF, 0xF1 to 0xFB, 0xFD to 0xFF: unknown</td></tr>
+<tr><td>15-13</td><td>unknown</td><td>0 to 7</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>12</td><td>unknown</td><td>0, 1</td><td colspan="2">0 for the background, otherwise 1</td><td>ignored</td><td>ignored</td></tr>
+<tr><td rowspan="2">11</td><td rowspan="2">depth test</td><td>0: on</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1212">used</a></td><td rowspan="2">used</td></tr>
+<tr><td>1: off</td></tr>
+<tr><td>10</td><td>unknown</td><td>0, 1</td><td colspan="2">always 1</td><td>ignored</td><td>ignored</td></tr>
+<tr><td rowspan="2">9</td><td rowspan="2">writes the depth of the quad</td><td>0: no</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1213">used</a></td><td rowspan="2">used</td></tr>
+<tr><td>1: yes</td></tr>
+<tr><td>8</td><td>unknown</td><td>0, 1</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>7-6</td><td>fraction bits of v (<a href="textures.html">see Textures</a>)</td><td>0 to 3</td><td></td><td>always 0</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1073">used, but half a texel off if not 0</a></td><td><a href="textures.html#texture-position">used</a></td></tr>
+<tr><td>5-4</td><td>fraction bits of u (<a href="textures.html">see Textures</a>)</td><td>0 to 3</td><td></td><td>always 0</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1072">used, but half a texel off if not 0</a></td><td><a href="textures.html#texture-position">used</a></td></tr>
+<tr><td>3</td><td>unknown</td><td>0, 1</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td rowspan="2">2</td><td rowspan="2">precision of x*</td><td>0: whole pixels</td><td rowspan="2">0 for the background, otherwise 1</td><td rowspan="2">always 0</td><td rowspan="2">ignored</td><td rowspan="2"><a href="rasterization.html#precision-of-x">used</a></td></tr>
+<tr><td>1: 1/16 pixel</td></tr>
+<tr><td>1-0</td><td>brightness bits (<a href="blending.html">see Blending</a>)</td><td>0 to 3</td><td></td><td></td><td>ignored</td><td><a href="blending.html#brightness-bits">used</a></td></tr>
+</table>
+<h3 id="0x06">Register 0x06</h3>
+<p>Selects the texture of a quad, together with <a href="#0x00">register 0x00</a>, and describes its format. The game sends it before the quads that use it.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-24</td><td>unknown</td><td>0 to 255</td><td colspan="2">always 255</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>23-16</td><td>mask for u* (<a href="textures.html">see Textures</a>)</td><td>0 to 255</td><td>always 255</td><td>width of the texture - 1</td><td>ignored</td><td><a href="textures.html#texture-edges">used</a></td></tr>
+<tr><td>15-10</td><td>upper bits of the texture address</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1069">used</a></td><td>used</td></tr>
+<tr><td>9</td><td>unknown</td><td>0, 1</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>8-6</td><td>width of a row in the texture memory</td><td>512 >> value</td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1185">used</a></td><td>used</td></tr>
+<tr><td rowspan="4">5-4</td><td rowspan="4">bits per texel (<a href="textures.html">see Textures</a>)</td><td>0: 2 bits</td><td rowspan="4"></td><td rowspan="4">only 2 and 3</td><td rowspan="4"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1190-L1197">only bit 5</a></td><td rowspan="4"><a href="textures.html#2-bit-textures">used</a></td></tr>
+<tr><td>1: 4 bits</td></tr>
+<tr><td>2: 8 bits</td></tr>
+<tr><td>3: quad without a texture</td></tr>
+<tr><td>3-2</td><td>width of the texture</td><td>32 &lt;&lt; value</td><td></td><td></td><td>ignored</td><td>ignored</td></tr>
+<tr><td rowspan="4">1-0</td><td rowspan="4">arrangement of the texels in the texture memory</td><td>0: quad without a texture</td><td rowspan="4">only 0, 1 and 2</td><td rowspan="4">only 0 and 1</td><td rowspan="4"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1184">used</a></td><td rowspan="4">used</td></tr>
+<tr><td>1: blocks of 4 bytes x 2 rows</td></tr>
+<tr><td>2: blocks of 2 bytes x 4 rows</td></tr>
+<tr><td>3: unknown</td></tr>
+</table>
+<h3 id="0x08">Registers 0x08 to 0x0E</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>y of each vertex on the screen</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L607-L614">used for the background</a></td><td>used for the background</td></tr>
+<tr><td>15-0</td><td>x of each vertex on the screen</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L607-L614">used for the background</a></td><td>used for the background</td></tr>
+</table>
+<h3 id="0x10">Registers 0x10 to 0x16</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>u and v of each vertex*</td><td></td><td></td><td></td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0x18">Registers 0x18 to 0x1E</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>depth of each vertex* (<a href="depth.html">see Depth</a>)</td><td></td><td colspan="2">65535 for the background</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L617">always 32767 for the background</a></td><td><a href="depth.html#background">used for the background</a></td></tr>
+<tr><td>15-0</td><td>light level of each vertex*</td><td></td><td></td><td></td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0x20">Registers 0x20 to 0x26</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>step of x per row, for each edge*</td><td></td><td colspan="2">0 for the background</td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0x28">Registers 0x28 to 0x2E</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>step of the light level per row, for each edge*</td><td></td><td></td><td></td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0x30">Registers 0x30 to 0x3E</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>steps of u and v per row, for each edge*</td><td></td><td></td><td></td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0x40">Registers 0x40 to 0x46</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>step of the depth per row, for each edge*</td><td></td><td colspan="2">0 for the background</td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h2 id="drawing">Drawing</h2>
+<h3 id="0x48">Register 0x48</h3>
+<p>Limits drawing to a part of the frame buffer. The game sends it when it sets up the Zeus chip.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>last row of the drawing area</td><td></td><td colspan="2">255</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L714">last row of the visible picture</a></td><td><a href="projection.html#drawing-area">used</a></td></tr>
+<tr><td>15-0</td><td>right end of the drawing area</td><td></td><td>400</td><td>398</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L715">width of the visible picture</a></td><td><a href="projection.html#drawing-area">used</a></td></tr>
+</table>
+<h3 id="0x4A">Register 0x4A</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>same as 0x48, with x in the precision of a vertex*</td><td></td><td>0x00FF1900</td><td>0x00FF018E</td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0x4C">Register 0x4C</h3>
+<p>Sets the brightness of solid colours. The game sends it when it sets up the Zeus chip and before it fills the screen.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-24</td><td>unknown</td><td>0 to 255</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>23-16</td><td>colour scale for red (<a href="solid-colours.html">see Solid colours</a>)</td><td>0 to 255</td><td colspan="2">always 128</td><td>ignored</td><td><a href="solid-colours.html#brightness">used</a></td></tr>
+<tr><td>15-8</td><td>colour scale for green</td><td>0 to 255</td><td colspan="2">always 128</td><td>ignored</td><td><a href="solid-colours.html#brightness">used</a></td></tr>
+<tr><td>7-0</td><td>colour scale for blue</td><td>0 to 255</td><td colspan="2">always 128</td><td>ignored</td><td><a href="solid-colours.html#brightness">used</a></td></tr>
+</table>
+<h3 id="0x4E">Register 0x4E</h3>
+<p>Holds alpha, which some blend modes use. The game sends it before the quads that use it.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-27</td><td>unknown</td><td>0 to 31</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>26-24</td><td>unknown</td><td>0 to 7</td><td>set for one effect</td><td>always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>23-16</td><td>alpha for red (<a href="blending.html">see Blending</a>)</td><td>0 to 255</td><td></td><td></td><td>ignored</td><td><a href="blending.html#steps">used</a></td></tr>
+<tr><td>15-8</td><td>alpha for green, or second byte of alpha</td><td>0 to 255</td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1379">only second byte of alpha</a></td><td><a href="blending.html#steps">used</a></td></tr>
+<tr><td>7-0</td><td>alpha, or alpha for blue</td><td>0 to 255</td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1378">only alpha</a></td><td><a href="blending.html#steps">used</a></td></tr>
+</table>
+<h3 id="0x50">Registers 0x50 to 0x56</h3>
+<p>Give commands access to the texture memory and the frame buffer.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>same registers as 0xB0 to 0xB6, for the microcode*</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L572-L574">only 0x52</a></td><td><a href="commands.html#registers-0x50-to-0x56">used</a></td></tr>
+</table>
+<h3 id="0x58">Register 0x58</h3>
+<p>Starts loading blocks from the texture memory, for example a palette, a light table or microcode. The microcode fills it when the game sends a command to load them.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-24</td><td>number of blocks to load, minus 1</td><td></td><td></td><td></td><td>ignored</td><td><a href="commands.html#loading-blocks">used</a></td></tr>
+<tr><td>23-0</td><td>address of these blocks in the texture memory</td><td></td><td></td><td></td><td>ignored</td><td><a href="commands.html#loading-blocks">used</a></td></tr>
+</table>
+<h3 id="0x5A">Register 0x5A</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>unknown</td><td></td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>15-0</td><td>place in the Zeus chip where the blocks from 0x58 are loaded</td><td></td><td></td><td></td><td>ignored</td><td><a href="commands.html#loading-blocks">used</a></td></tr>
+</table>
+<h3 id="0x5C">Register 0x5C</h3>
+<p>Holds the first two steps of the blend mode. The game sends it before the quads that use it. The last quad of the object before can also get it (see <a href="blending.html#last-quad-of-an-object">Blending</a>).</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td rowspan="2">31</td><td rowspan="2">step 2: Continue (<a href="blending.html">see Blending</a>)</td><td>0: last step</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="22"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1395-L1468">compared with eight fixed values</a></td><td rowspan="2"><a href="blending.html#steps">used</a></td></tr>
+<tr><td>1: another step follows</td></tr>
+<tr><td rowspan="2">30</td><td rowspan="2">step 2: Double</td><td>0: the product of this step is not doubled</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="blending.html#steps">used</a></td></tr>
+<tr><td>1: the product of this step is doubled</td></tr>
+<tr><td>29</td><td>unknown</td><td>0, 1</td><td colspan="2">always 0</td><td>ignored</td></tr>
+<tr><td rowspan="5">28-24</td><td rowspan="5">step 2: Factor</td><td>0x00: none</td><td rowspan="5"></td><td rowspan="5"></td><td rowspan="5"><a href="blending.html#steps">used</a></td></tr>
+<tr><td>0x09: second byte of alpha</td></tr>
+<tr><td>0x0B: light level</td></tr>
+<tr><td>0x1D: fog factor</td></tr>
+<tr><td>0x01 to 0x08, 0x0A, 0x0C to 0x1C, 0x1E, 0x1F: unknown</td></tr>
+<tr><td rowspan="4">23-22</td><td rowspan="4">step 2: Colour</td><td>0: none</td><td rowspan="4"></td><td rowspan="4"></td><td rowspan="4"><a href="blending.html#steps">used</a></td></tr>
+<tr><td>1: product of an earlier step</td></tr>
+<tr><td>2: destination</td></tr>
+<tr><td>3: alpha per colour channel</td></tr>
+<tr><td rowspan="4">21-20</td><td rowspan="4">step 2: Operand*</td><td>1: the colour</td><td rowspan="4"></td><td rowspan="4"></td><td rowspan="4"><a href="blending.html#steps">used</a></td></tr>
+<tr><td>2: the factor</td></tr>
+<tr><td>3: both, multiplied</td></tr>
+<tr><td>0: unknown</td></tr>
+<tr><td rowspan="4">19-16</td><td rowspan="4">step 2: Operation*</td><td>3: multiply the result by the operand</td><td rowspan="4"></td><td rowspan="4"></td><td rowspan="4"><a href="blending.html#steps">used</a></td></tr>
+<tr><td>6: add the operand to the result</td></tr>
+<tr><td>7: keep the operand for a later step</td></tr>
+<tr><td>0 to 2, 4, 5, 8 to 15: unknown</td></tr>
+<tr><td rowspan="2">15</td><td rowspan="2">step 1: Continue (<a href="blending.html">see Blending</a>)</td><td>0: last step</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="16"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1395-L1468">compared with eight fixed values</a></td><td rowspan="2"><a href="blending.html#steps">used</a></td></tr>
+<tr><td>1: another step follows</td></tr>
+<tr><td rowspan="2">14</td><td rowspan="2">step 1: Double</td><td>0: the product of this step is not doubled</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="blending.html#steps">used</a></td></tr>
+<tr><td>1: the product of this step is doubled</td></tr>
+<tr><td>13</td><td>unknown</td><td>0, 1</td><td colspan="2">always 0</td><td>ignored</td></tr>
+<tr><td rowspan="5">12-8</td><td rowspan="5">step 1: Factor</td><td>0x00: none</td><td rowspan="5"></td><td rowspan="5"></td><td rowspan="5"><a href="blending.html#steps">used</a></td></tr>
+<tr><td>0x08: alpha</td></tr>
+<tr><td>0x0B: light level</td></tr>
+<tr><td>0x1D: fog factor</td></tr>
+<tr><td>0x01 to 0x07, 0x09, 0x0A, 0x0C to 0x1C, 0x1E, 0x1F: unknown</td></tr>
+<tr><td rowspan="2">7-6</td><td rowspan="2">step 1: Colour</td><td>0: none</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="blending.html#steps">used</a></td></tr>
+<tr><td>1 to 3: unknown</td></tr>
+<tr><td rowspan="2">5-4</td><td rowspan="2">step 1: Operand</td><td>0: the factor</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="blending.html#steps">used</a></td></tr>
+<tr><td>1 to 3: unknown</td></tr>
+<tr><td rowspan="2">3-0</td><td rowspan="2">step 1: Operation</td><td>0: multiply the source colour by the operand</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="blending.html#steps">used</a></td></tr>
+<tr><td>1 to 15: unknown</td></tr>
+</table>
+<p>Some of these meanings could not be fully confirmed.</p>
+<h3 id="0x5E">Register 0x5E</h3>
+<p>Holds the third and fourth step, for blend modes with more than two steps.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>step 4, same bits as step 2 in <a href="#0x5C">0x5C</a></td><td></td><td></td><td></td><td>ignored</td><td><a href="blending.html#steps">used</a></td></tr>
+<tr><td>15-0</td><td>step 3, same bits as step 2 in <a href="#0x5C">0x5C</a></td><td></td><td></td><td></td><td>ignored</td><td><a href="blending.html#steps">used</a></td></tr>
+</table>
+<h3 id="0x60">Register 0x60</h3>
+<p>Starts drawing a quad. The microcode writes it for most quads. Only to fill the screen with the background, the game writes it directly.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-1</td><td>unknown</td><td></td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td rowspan="2">0</td><td rowspan="2">starts drawing the quad</td><td>1: start</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L576-L621">used for the background</a></td><td rowspan="2">used for the background</td></tr>
+<tr><td>0: unknown</td></tr>
+</table>
+<h3 id="0x62">Register 0x62</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>unknown</td><td></td><td colspan="2">never written</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>15-0</td><td>index in the light table* (<a href="lighting.html">see Lighting</a>)</td><td></td><td></td><td></td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0x68">Register 0x68</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>settings for the microcode that is loaded*</td><td></td><td>0x40C41370 or 0x40C80170</td><td>0x40C41370</td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0x6A">Register 0x6A</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>unknown</td><td></td><td colspan="2">never written</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>15-0</td><td>command that is being processed*</td><td></td><td></td><td></td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0x6C">Register 0x6C</h3>
+<p>Sets how large the picture is, and how precise x and y are. The game sends it when it sets up the Zeus chip. Both games use a scale of 512.</p>
+<p>This change subtracts 34 from each half and uses the result as a power of two. The number 34 was chosen because it fits the values of both games:</p>
+<ul>
+<li><b>x in Mortal Kombat 4:</b> 47 - 34 = 13, and 2^13 = 512 * 16 (1/16 pixel)</li>
+<li><b>x in Invasion:</b> 43 - 34 = 9, and 2^9 = 512 (whole pixels)</li>
+<li><b>y in both games:</b> 59 - 34 = 25, and 2^25 = 512 * 65536 (1/65536 of a row, truncated to a whole row afterwards)</li>
+</ul>
+<p></p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>scale and precision of y on the screen* (<a href="projection.html">see Projection</a>)</td><td></td><td colspan="2">0x3B</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1157">always 512</a></td><td><a href="projection.html#precision-of-the-position">used</a></td></tr>
+<tr><td rowspan="2">15-0</td><td rowspan="2">scale and precision of x on the screen*</td><td>0x2F: 1/16 pixel</td><td rowspan="2">0x2F</td><td rowspan="2">0x2B</td><td rowspan="2"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1157">always 512</a></td><td rowspan="2"><a href="projection.html#precision-of-the-position">used</a></td></tr>
+<tr><td>0x2B: whole pixels</td></tr>
+</table>
+<h3 id="0x6E">Register 0x6E</h3>
+<p>Sets how precisely the steps along an edge are stored (see <a href="rasterization.html#edges">Rasterization</a>). The game sends it when it sets up the Zeus chip.</p>
+<p>This change subtracts 34 from each half. The result says how many more bits a step has than the value itself: 50 - 34 = 16 for x and depth, and 49 - 34 = 15 for u, v and light level.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>precision of the steps of x and depth* (<a href="rasterization.html">see Rasterization</a>)</td><td></td><td colspan="2">0x32</td><td>ignored</td><td><a href="rasterization.html#edges">used</a></td></tr>
+<tr><td>15-0</td><td>precision of the steps of u, v and light level*</td><td></td><td colspan="2">0x31</td><td>ignored</td><td><a href="rasterization.html#edges">used</a></td></tr>
+</table>
+<h3 id="0x70">Registers 0x70, 0x72, 0x74</h3>
+<p>Set where a quad is in the scene. The game sends them together with the rotation matrix or on their own.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>position of a quad: x, y and z (<a href="projection.html">see Projection</a>)</td><td></td><td colspan="2">if the game only writes 16 bits, they fill both halves</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L627-L637">lower half 0 for 16-bit positions</a></td><td><a href="projection.html#16-bit-positions">used</a></td></tr>
+</table>
+<h3 id="0x76">Register 0x76</h3>
+<p>Sets the limit for quads that are turned too far away. The game sends it for every frame. The values stand for about 12 degrees in Mortal Kombat 4 and 14 degrees in Invasion.</p>
+<p>This change leaves out a quad if the z of its rotated quad normal, multiplied by 256, plus this value is 0 or more.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>limit for quads that are turned too far away from the camera* (<a href="culling.html">see Culling</a>)</td><td></td><td>0xF9800000</td><td>0xF8800000</td><td>ignored</td><td><a href="culling.html#quads-that-are-turned-too-far-away">used</a></td></tr>
+</table>
+<h3 id="0x78">Register 0x78</h3>
+<p>Sets where the picture is horizontally on the screen. The game sends it when it sets up the Zeus chip.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>x of the centre of the screen (<a href="projection.html">see Projection</a>)</td><td></td><td>199.5</td><td>199</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1161">always 200.5</a></td><td><a href="projection.html#centre-of-the-screen">used</a></td></tr>
+</table>
+<h3 id="0x7A">Register 0x7A</h3>
+<p>Sets where the picture is vertically on the screen. The game sends it when it sets up the Zeus chip.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>y of the centre of the screen</td><td></td><td colspan="2">128</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1162">always 128.5</a></td><td><a href="projection.html#centre-of-the-screen">used</a></td></tr>
+</table>
+<h3 id="0x7C">Register 0x7C</h3>
+<p>Sets the limit for quads that are too near. Mortal Kombat 4 sends it for every frame, Invasion when it sets up the Zeus chip.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>limit for quads that are too near to the camera* (<a href="culling.html">see Culling</a>)</td><td></td><td>-50</td><td>-32</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1150">fixed limit</a></td><td><a href="culling.html#quads-that-are-too-near">used</a></td></tr>
+</table>
+<h3 id="0x7E">Register 0x7E</h3>
+<p>Moves a quad nearer to the camera or further away, without changing its place on the screen. The game sends it before the quads that use it.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>depth offset (<a href="depth.html">see Depth</a>)</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1209">used without the lower half</a></td><td><a href="depth.html#depth-offset">used</a></td></tr>
+<tr><td>15-0</td><td>lower half of the depth offset</td><td></td><td>0 or 0xFFFF</td><td>always 0xFFFF</td><td>ignored</td><td><a href="depth.html#depth-offset">used</a></td></tr>
+</table>
+<h2 id="control">Control</h2>
+<h3 id="0x80">Register 0x80</h3>
+<p>Sets whether the game accesses the registers with 16 or 32 bits, and whether an empty command FIFO raises an interrupt.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31</td><td>unknown</td><td>0, 1</td><td>always 0</td><td>same as bit 30</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>30</td><td>unknown</td><td>0, 1</td><td>1 while the command FIFO is full</td><td></td><td>ignored</td><td>ignored</td></tr>
+<tr><td>29-27</td><td>unknown</td><td>0 to 7</td><td>always 0</td><td>7 if bit 30 is set, otherwise 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>26</td><td>unknown</td><td>0, 1</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td rowspan="2">25</td><td rowspan="2">interrupt when the command FIFO is empty</td><td>0: off</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L643-L646">used</a></td><td rowspan="2">used</td></tr>
+<tr><td>1: on</td></tr>
+<tr><td>24</td><td>unknown</td><td>0, 1</td><td>always 0</td><td>same as bit 30</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>23-22</td><td>unknown</td><td>0 to 3</td><td colspan="2">always 0</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L580">only to recognize the background</a></td><td>ignored</td></tr>
+<tr><td>21</td><td>unknown</td><td>0, 1</td><td colspan="2">always 1</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L580">only to recognize the background</a></td><td>ignored</td></tr>
+<tr><td>20-18</td><td>unknown</td><td>0 to 7</td><td colspan="2">always 0</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L580">only to recognize the background</a></td><td>ignored</td></tr>
+<tr><td rowspan="2">17</td><td rowspan="2">size of an access to a register</td><td>0: 16 bits</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L427">used</a></td><td rowspan="2">used</td></tr>
+<tr><td>1: 32 bits</td></tr>
+<tr><td>16</td><td>unknown</td><td>0, 1</td><td colspan="2">always 0</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L580">only to recognize the background</a></td><td>ignored</td></tr>
+<tr><td>15-10</td><td>unknown</td><td>0 to 63</td><td colspan="2">always 63</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L580">only to recognize the background</a></td><td>ignored</td></tr>
+<tr><td>9-8</td><td>unknown</td><td>0 to 3</td><td colspan="2">always 0</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L580">only to recognize the background</a></td><td>ignored</td></tr>
+<tr><td>7-6</td><td>unknown</td><td>0 to 3</td><td colspan="2">3 for the background, otherwise 0</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L580">used to recognize the background</a></td><td>ignored</td></tr>
+<tr><td>5-4</td><td>unknown</td><td>0 to 3</td><td colspan="2">always 3</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L580">only to recognize the background</a></td><td>ignored</td></tr>
+<tr><td>3</td><td>access to registers 0x200 to 0x3FF</td><td>0, 1</td><td colspan="2">0 while the game writes these registers, otherwise 1</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L580">only to recognize the background</a></td><td>ignored</td></tr>
+<tr><td>2-0</td><td>unknown</td><td>0 to 7</td><td colspan="2">always 7</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L580">only to recognize the background</a></td><td>ignored</td></tr>
+</table>
+<h3 id="0x82">Registers 0x82, 0x86 to 0x8C</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>timing and setup of the memory*</td><td></td><td colspan="2">only written at the start and when the game changes the way it uses the memory</td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0x84">Register 0x84</h3>
+<p>Selects the frame buffer that is drawn to. The game changes it when it starts to draw into another frame buffer.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>unknown</td><td></td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>15-0</td><td>first row of the frame buffer that is drawn to</td><td></td><td>0x00 or 0x80</td><td>0x00, 0x80 or 0x100</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L652">used</a></td><td>used</td></tr>
+</table>
+<h3 id="0x8E">Register 0x8E</h3>
+<p>Tells the Zeus chip to remember the colour and depth from <a href="#0xB0">registers 0xB0 and 0xB2</a> for clearing the frame buffer.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td rowspan="2">31-0</td><td rowspan="2">setup of the frame buffer memory</td><td>0x0207F440: takes the colour and depth for clearing the screen from 0xB0 and 0xB2*</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2">ignored</td><td rowspan="2"><a href="depth.html#clearing-the-frame-buffer">used</a></td></tr>
+<tr><td>0x02060000: unknown, always sent right after it</td></tr>
+</table>
+<h2 id="access-to-the-memory">Access to the memory</h2>
+<p>The game uses these registers to read and write the texture memory and the frame buffer.</p>
+<h3 id="0xB0">Registers 0xB0, 0xB2</h3>
+<p>Hold the data that is read or written. For the frame buffer, 0xB0 holds the colour and 0xB2 the depth.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>data</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L669-L676">used</a></td><td>used</td></tr>
+</table>
+<h3 id="0xB4">Register 0xB4</h3>
+<p>Sets the address that is read or written.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>row</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L133-L137">used</a></td><td>used</td></tr>
+<tr><td>15-0</td><td>column</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L133-L137">used</a></td><td>used</td></tr>
+</table>
+<h3 id="0xB6">Register 0xB6</h3>
+<p>Sets how the memory is accessed: which memory, reading or writing, and how far the address moves after each access. The game sends it before it accesses the memory.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td rowspan="2">31</td><td rowspan="2">frame buffer</td><td>0: not selected</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L664">used</a></td><td rowspan="2">used</td></tr>
+<tr><td>1: selected</td></tr>
+<tr><td rowspan="2">30</td><td rowspan="2">texture memory</td><td>0: not selected</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2">ignored</td><td rowspan="2">ignored</td></tr>
+<tr><td>1: selected</td></tr>
+<tr><td>29</td><td>unknown</td><td>0, 1</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>28</td><td>unknown</td><td>0, 1</td><td>always 0</td><td>1 for loading blocks, otherwise 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>27</td><td>unknown</td><td>0, 1</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td rowspan="4">26-25</td><td rowspan="4">register that starts the access</td><td>0: 0xB0</td><td rowspan="4">only 0, 1 and 2</td><td rowspan="4">always 0</td><td rowspan="4"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L659">only bit 25</a></td><td rowspan="4"><a href="memory-access.html">used</a></td></tr>
+<tr><td>1: 0xB2</td></tr>
+<tr><td>2: 0xB4, for reading</td></tr>
+<tr><td>3: unknown</td></tr>
+<tr><td>24</td><td>unknown</td><td>0, 1</td><td colspan="2">always 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>23-20</td><td>which 16-bit parts of the data are written</td><td>one bit for each part</td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L669-L676">used</a></td><td>used</td></tr>
+<tr><td>19</td><td>unknown</td><td>0, 1</td><td>always 0</td><td>1 for loading blocks, otherwise 0</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>18</td><td>unknown</td><td>0, 1</td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L378">only for register 0xF6</a></td><td>only for register 0xF6</td></tr>
+<tr><td rowspan="2">17</td><td rowspan="2">moves the address on after each access</td><td>0: no</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L677">only when writing</a></td><td rowspan="2"><a href="memory-access.html">used</a></td></tr>
+<tr><td>1: yes</td></tr>
+<tr><td rowspan="2">16</td><td rowspan="2">direction</td><td>0: write</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L684">used</a></td><td rowspan="2">used</td></tr>
+<tr><td>1: read</td></tr>
+<tr><td>15-0</td><td>step of the address</td><td></td><td>0 or 1</td><td>0 or 1, 255 for loading blocks</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L678">always 1, and only when writing</a></td><td><a href="memory-access.html">used</a></td></tr>
+</table>
+<h2 id="display">Display</h2>
+<p>These registers set the size and timing of the picture. The game sends them when it sets up the Zeus chip. Only 0xCC changes while the game runs.</p>
+<h3 id="0xC0">Register 0xC0</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>unknown</td><td></td><td colspan="2">0x801F2500</td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0xC2">Register 0xC2</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>unknown</td><td></td><td>0x0015E591</td><td>0x001FE591</td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0xC4">Register 0xC4</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>start of the horizontal sync*</td><td></td><td colspan="2">12</td><td>ignored</td><td>ignored</td></tr>
+<tr><td>15-0</td><td>end of the horizontal sync*</td><td></td><td>66</td><td>76</td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0xC6">Register 0xC6</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>last column of a frame, counted from 0</td><td></td><td colspan="2">529</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L708">used as the total width</a></td><td><a href="game-speed.html#size-of-a-frame">used as the last column</a></td></tr>
+<tr><td>15-0</td><td>first visible column</td><td></td><td colspan="2">127</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L710">used</a></td><td>used</td></tr>
+</table>
+<h3 id="0xC8">Register 0xC8</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>start of the vertical sync*</td><td></td><td colspan="2">259</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus.cpp#L263">used as the row of the interrupt</a></td><td><a href="interrupt.html#row-of-the-interrupt">ignored, the interrupt comes at row 256</a></td></tr>
+<tr><td>15-0</td><td>last visible row</td><td></td><td colspan="2">255</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L710">used</a></td><td>used</td></tr>
+</table>
+<h3 id="0xCA">Register 0xCA</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>last row of a frame, counted from 0</td><td></td><td colspan="2">278</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L707">used as the total height</a></td><td><a href="game-speed.html#size-of-a-frame">used as the last row</a></td></tr>
+<tr><td>15-0</td><td>unknown</td><td></td><td colspan="2">263</td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0xCC">Register 0xCC</h3>
+<p>Selects the frame buffer that is shown. The game changes it when the next frame is finished.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>first row of the frame buffer that is shown</td><td></td><td>0x00 or 0x80</td><td>0x00, 0x80 or 0x100</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L329">used</a></td><td>used</td></tr>
+<tr><td>15-0</td><td>unknown</td><td></td><td colspan="2">always 0</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L329">used as the first column</a></td><td>used as the first column</td></tr>
+</table>
+<h3 id="0xCE">Register 0xCE</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>width of the visible picture, in units of 2 pixels*</td><td></td><td colspan="2">200 (sometimes 201)</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L710">calculated from 0xC6</a></td><td><a href="projection.html#drawing-area">used</a></td></tr>
+<tr><td>15-0</td><td>unknown</td><td></td><td>0x7620</td><td>0x7020</td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h2 id="commands-and-status">Commands and status</h2>
+<h3 id="0xE0">Register 0xE0</h3>
+<p>Takes the commands that the game sends. They wait in the FIFO until the Zeus chip carries them out.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>command FIFO</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L733-L737">used</a></td><td>used</td></tr>
+</table>
+<h3 id="0xF0">Register 0xF0</h3>
+<p>Shows which column of the frame is being displayed.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>current column (read only)</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L358-L361">used</a></td><td>used</td></tr>
+</table>
+<h3 id="0xF2">Register 0xF2</h3>
+<p>Shows which row of the frame is being displayed. The game reads it right after the interrupt.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>current row (read only, <a href="interrupt.html">see Interrupt</a>)</td><td></td><td colspan="2">256 after the interrupt: clears the frame buffer, otherwise fills the screen</td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L363-L366">used</a></td><td>used</td></tr>
+</table>
+<h3 id="0xF4">Register 0xF4</h3>
+<p>Shows the state of the Zeus chip, for example whether it can take more commands.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-12</td><td>unknown</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L369">always 0</a></td><td>always 0</td></tr>
+<tr><td rowspan="2">11</td><td rowspan="2">vertical blanking (read only)</td><td>0: no</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L370-L371">used</a></td><td rowspan="2">used</td></tr>
+<tr><td>1: yes</td></tr>
+<tr><td>10-4</td><td>unknown</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L369">always 0</a></td><td>always 0</td></tr>
+<tr><td rowspan="2">3</td><td rowspan="2">command FIFO</td><td>0: not full</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L369">always 0</a></td><td rowspan="2">always 0</td></tr>
+<tr><td>1: full</td></tr>
+<tr><td rowspan="2">2-1</td><td rowspan="2">state of the Zeus chip*</td><td>3: finished</td><td rowspan="2"></td><td rowspan="2"></td><td rowspan="2"><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L369">always 3</a></td><td rowspan="2">always 3</td></tr>
+<tr><td>0 to 2: unknown</td></tr>
+<tr><td>0</td><td>unknown</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L369">always 0</a></td><td>always 0</td></tr>
+</table>
+<h3 id="0xF6">Register 0xF6</h3>
+<p>Shows whether the memory is ready for the next access.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-16</td><td>unknown</td><td></td><td></td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L375-L381">always 0</a></td><td>always 0</td></tr>
+<tr><td>15-0</td><td>state of the memory access (read only)</td><td>bit 0: 1 while an access is running</td><td>waits for bit 4 at the start<br>expects 0x9600 in its test of the Zeus chip</td><td></td><td><a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L375-L381">always 0x9600, bit 0 only for one kind of access</a></td><td>always 0x9600, bit 0 only for one kind of access</td></tr>
+</table>
+<h3 id="0x100">Register 0x100</h3>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>unknown</td><td></td><td>always 0, written as 0x101</td><td>always 0</td><td>ignored</td><td>ignored</td></tr>
+</table>
+<h3 id="0x200">Registers 0x200 to 0x3BF</h3>
+<p>Hold the microcode that carries out the commands. The game loads it in blocks from the texture memory or writes it directly.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>memory for the microcode*</td><td></td><td></td><td></td><td>ignored</td><td><a href="commands.html#reading-the-microcode">used</a></td></tr>
+</table>
+<h3 id="0x3C0">Registers 0x3C0 to 0x3FF</h3>
+<p>Hold the light table for the quads that are drawn next. When the game starts, they can also hold microcode.</p>
+<table class="registers">
+<tr><th>Bits</th><th>Meaning</th><th>Values</th><th>Mortal Kombat 4</th><th>Invasion</th><th>Before</th><th>After</th></tr>
+<tr><td>31-0</td><td>light table* (<a href="lighting.html">see Lighting</a>)</td><td></td><td></td><td></td><td>ignored</td><td><a href="lighting.html#light-table">used</a></td></tr>
+</table>
+
+</main>
+</body></html>

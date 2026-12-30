@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Comparison - Mortal Kombat 4</title>
+<style>
+body{display:flex;gap:2em;margin:0;font-family:system-ui,sans-serif}
+nav{flex:0 0 320px;position:sticky;top:0;height:100vh;overflow:auto;background:#f0f0f0;font-size:14px;line-height:1.35}
+nav a{display:flex;gap:10px;padding:8px 12px;background:#f0f0f0;color:#1b1b1b;text-decoration:none}
+nav b{flex:0 0 1.4em;text-align:right;font-weight:400;color:#595959}
+nav a:hover{background:#dcdcdc}
+nav a:focus-visible{outline:2px solid #2457c5;outline-offset:-2px}
+nav a[aria-current]{background:#2457c5;color:#fff}
+nav a[aria-current] b{color:inherit}
+nav hr{margin:12px;border:0;border-top:1px solid #b0b0b0}
+main{flex:1;min-width:0;padding:0 1em 2em 0;line-height:1.5}
+.toc{flex:0 0 170px;box-sizing:border-box;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;padding:24px 16px 0 0;font-size:14px;line-height:1.35}
+main:has(+.toc) figure:last-child{min-height:calc(100vh - 98px)}   /* so that the last heading can reach the top as well */
+.toc p{margin:0 0 6px;font-weight:700}
+.toc a{display:block;padding:6px 12px;border-left:2px solid #d0d0d0;color:#444;text-decoration:none}
+.toc a:hover{color:#1b1b1b;border-color:#767676}
+.toc div{display:none}
+.toc [aria-current]+div{display:block}
+.toc div a{padding:3px 8px 3px 26px;font-size:13px}
+.toc a[aria-current]{border-color:#2457c5;color:#2457c5;font-weight:600}
+h1{margin:20px 0 16px;line-height:1.2}
+h2{margin:28px 0 12px;font-size:22px;line-height:1.2}
+h3{margin:20px 0 8px;font-size:18px;line-height:1.2}
+h4{margin:16px 0 8px;font-size:16px;font-weight:400;line-height:1.2}
+p,pre,table,ul{margin:0 0 16px}
+h1+p{margin-bottom:28px}
+pre{background:#f0f0f0;padding:16px;font-size:14px;overflow:auto}
+table{border-collapse:collapse}
+th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #d0d0d0}
+.registers{width:100%;table-layout:fixed}
+.registers th{box-sizing:border-box}
+.registers th:nth-child(1){width:8%}
+.registers th:nth-child(2){width:20%}
+.registers th:nth-child(3){width:18%}
+.registers th:nth-child(4){width:15%}
+.registers th:nth-child(5){width:15%}
+.registers th:nth-child(6){width:14%}
+.used{font-weight:700}
+.unused{color:#767676}
+figure{margin:0 0 28px;max-width:1000px}
+.compare-controls{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.compare-controls input{flex:1;min-width:0}
+.compare-controls p{flex:1;margin:0}
+.compare-controls button{display:flex;gap:7px;align-items:center;justify-content:center;width:84px;padding:4px 8px;font:inherit}
+.compare-controls .sound{width:36px;height:33px;padding:0}
+img-comparison-slider{display:block;width:100%;--divider-width:3px;--divider-shadow:0 0 5px #000}
+img-comparison-slider svg{filter:drop-shadow(0 0 3px #000)}
+img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image-rendering:pixelated}
+</style><link rel="stylesheet" href="img-comparison-slider/styles.css"><script defer src="img-comparison-slider/index.js"></script><script defer src="compare-slider.js"></script></head><body>
+<nav>
+<a href="index.html"><b></b><span>Overview</span></a>
+<a href="comparison-mortal-kombat-4.html" aria-current=page><b></b><span>Comparison - Mortal Kombat 4</span></a>
+<a href="comparison-invasion.html"><b></b><span>Comparison - Invasion</span></a>
+<a href="open-points.html"><b></b><span>Open points</span></a>
+<hr>
+<a href="commands.html"><b>1</b><span>Commands</span></a>
+<a href="projection.html"><b>2</b><span>Projection</span></a>
+<a href="rasterization.html"><b>3</b><span>Rasterization</span></a>
+<a href="culling.html"><b>4</b><span>Culling</span></a>
+<a href="depth.html"><b>5</b><span>Depth</span></a>
+<a href="textures.html"><b>6</b><span>Textures</span></a>
+<a href="blending.html"><b>7</b><span>Blending</span></a>
+<a href="lighting.html"><b>8</b><span>Lighting</span></a>
+<a href="fog.html"><b>9</b><span>Fog</span></a>
+<a href="solid-colours.html"><b>10</b><span>Solid colours</span></a>
+<a href="interrupt.html"><b>11</b><span>Interrupt</span></a>
+<a href="memory-access.html"><b>12</b><span>Memory access</span></a>
+<a href="game-speed.html"><b>13</b><span>Game speed</span></a>
+<a href="registers.html"><b>14</b><span>Registers</span></a>
+</nav>
+<script>document.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})</script>
+<main>
+<h1>Comparison - Mortal Kombat 4</h1>
+<p>The videos show MAME as it is now on the left, and with all changes on the right. Many things get darker, because MAME draws them at full brightness.</p>
+<h2 id="arenas">Arenas</h2>
+<h3 id="arenas-elder-gods">Elder Gods</h3>
+<figure><video class="compare" data-name="videos/arena-elder-gods" aria-label="Elder Gods"></video></figure>
+<h3 id="arenas-goro-s-lair">Goro's Lair</h3>
+<figure><video class="compare" data-name="videos/arena-goros-lair" aria-label="Goro's Lair"></video></figure>
+<h3 id="arenas-living-forest">Living Forest</h3>
+<figure><video class="compare" data-name="videos/arena-living-forest" aria-label="Living Forest"></video></figure>
+<h3 id="arenas-reptile-s-lair">Reptile's Lair</h3>
+<figure><video class="compare" data-name="videos/arena-reptiles-lair" aria-label="Reptile's Lair"></video></figure>
+<h3 id="arenas-shaolin-temple">Shaolin Temple</h3>
+<figure><video class="compare" data-name="videos/arena-shaolin-temple" aria-label="Shaolin Temple"></video></figure>
+<h3 id="arenas-the-prison">The Prison</h3>
+<figure><video class="compare" data-name="videos/arena-the-prison" aria-label="The Prison"></video></figure>
+<h3 id="arenas-the-tomb">The Tomb</h3>
+<figure><video class="compare" data-name="videos/arena-the-tomb" aria-label="The Tomb"></video></figure>
+<h3 id="arenas-the-well">The Well</h3>
+<figure><video class="compare" data-name="videos/arena-the-well" aria-label="The Well"></video></figure>
+<h3 id="arenas-wind-world">Wind World</h3>
+<figure><video class="compare" data-name="videos/arena-wind-world" aria-label="Wind World"></video></figure>
+<h2 id="fatalities">Fatalities</h2>
+<h3 id="fatalities-fujin">Fujin</h3>
+<h4>Fatality 2</h4>
+<figure><video class="compare" data-name="videos/fujin-fatality-2" aria-label="Fujin: Fatality 2"></video></figure>
+<h3 id="fatalities-jarek">Jarek</h3>
+<h4>Fatality 1</h4>
+<figure><video class="compare" data-name="videos/jarek-fatality-1" aria-label="Jarek: Fatality 1"></video></figure>
+<h4>Fatality 2</h4>
+<figure><video class="compare" data-name="videos/jarek-fatality-2" aria-label="Jarek: Fatality 2"></video></figure>
+<h3 id="fatalities-jax">Jax</h3>
+<h4>Fatality</h4>
+<figure><video class="compare" data-name="videos/jax-fatality" aria-label="Jax: Fatality"></video></figure>
+<h3 id="fatalities-johnny-cage">Johnny Cage</h3>
+<h4>Fatality 1</h4>
+<figure><video class="compare" data-name="videos/johnnycage-fatality-1" aria-label="Johnny Cage: Fatality 1"></video></figure>
+<h4>Fatality 2</h4>
+<figure><video class="compare" data-name="videos/johnnycage-fatality-2" aria-label="Johnny Cage: Fatality 2"></video></figure>
+<h3 id="fatalities-kai">Kai</h3>
+<h4>Fatality 2</h4>
+<figure><video class="compare" data-name="videos/kai-fatality-2" aria-label="Kai: Fatality 2"></video></figure>
+<h3 id="fatalities-liu-kang">Liu Kang</h3>
+<h4>Fatality 2</h4>
+<figure><video class="compare" data-name="videos/liukang-fatality-2" aria-label="Liu Kang: Fatality 2"></video></figure>
+<h3 id="fatalities-quan-chi">Quan Chi</h3>
+<h4>Fatality 2</h4>
+<figure><video class="compare" data-name="videos/quanchi-fatality-2" aria-label="Quan Chi: Fatality 2"></video></figure>
+<h3 id="fatalities-raiden">Raiden</h3>
+<h4>Fatality 1</h4>
+<figure><video class="compare" data-name="videos/raiden-fatality-1" aria-label="Raiden: Fatality 1"></video></figure>
+<h4>Fatality 2</h4>
+<figure><video class="compare" data-name="videos/raiden-fatality-2" aria-label="Raiden: Fatality 2"></video></figure>
+<h3 id="fatalities-reiko">Reiko</h3>
+<h4>Fatality 1</h4>
+<figure><video class="compare" data-name="videos/reiko-fatality-1" aria-label="Reiko: Fatality 1"></video></figure>
+<h4>Fatality 2</h4>
+<figure><video class="compare" data-name="videos/reiko-fatality-2" aria-label="Reiko: Fatality 2"></video></figure>
+<h3 id="fatalities-reptile">Reptile</h3>
+<h4>Fatality 1</h4>
+<figure><video class="compare" data-name="videos/reptile-fatality-1" aria-label="Reptile: Fatality 1"></video></figure>
+<h4>Fatality 2</h4>
+<figure><video class="compare" data-name="videos/reptile-fatality-2" aria-label="Reptile: Fatality 2"></video></figure>
+<h3 id="fatalities-scorpion">Scorpion</h3>
+<h4>Fatality 2</h4>
+<figure><video class="compare" data-name="videos/scorpion-fatality-2" aria-label="Scorpion: Fatality 2"></video></figure>
+<h3 id="fatalities-shinnok">Shinnok</h3>
+<h4>Fatality 1</h4>
+<figure><video class="compare" data-name="videos/shinnok-fatality-1" aria-label="Shinnok: Fatality 1"></video></figure>
+<h4>Fatality 2</h4>
+<figure><video class="compare" data-name="videos/shinnok-fatality-2" aria-label="Shinnok: Fatality 2"></video></figure>
+<h3 id="fatalities-sonya">Sonya</h3>
+<h4>Fatality 1</h4>
+<figure><video class="compare" data-name="videos/sonya-fatality-1" aria-label="Sonya: Fatality 1"></video></figure>
+<h3 id="fatalities-sub-zero">Sub-Zero</h3>
+<h4>Fatality 1</h4>
+<figure><video class="compare" data-name="videos/subzero-fatality-1" aria-label="Sub-Zero: Fatality 1"></video></figure>
+<h3 id="fatalities-tanya">Tanya</h3>
+<h4>Fatality 1</h4>
+<figure><video class="compare" data-name="videos/tanya-fatality-1" aria-label="Tanya: Fatality 1"></video></figure>
+<h4>Fatality 2</h4>
+<figure><video class="compare" data-name="videos/tanya-fatality-2" aria-label="Tanya: Fatality 2"></video></figure>
+<h3 id="fatalities-stage-fatalities">Stage fatalities</h3>
+<h4>Goro's Lair</h4>
+<figure><video class="compare" data-name="videos/scorpion-goro" aria-label="Stage fatalities: Goro's Lair"></video></figure>
+<h4>The Prison</h4>
+<figure><video class="compare" data-name="videos/scorpion-prison" aria-label="Stage fatalities: The Prison"></video></figure>
+<h2 id="endings">Endings</h2>
+<h3 id="endings-defeat-of-shinnok">Defeat of Shinnok</h3>
+<figure><video class="compare" data-name="videos/shinnok-defeat" aria-label="Defeat of Shinnok"></video></figure>
+<h3 id="endings-fujin">Fujin</h3>
+<figure><video class="compare" data-name="videos/ending-fujin" aria-label="Fujin"></video></figure>
+<h3 id="endings-jarek">Jarek</h3>
+<figure><video class="compare" data-name="videos/ending-jarek" aria-label="Jarek"></video></figure>
+<h3 id="endings-jax">Jax</h3>
+<figure><video class="compare" data-name="videos/ending-jax" aria-label="Jax"></video></figure>
+<h3 id="endings-johnny-cage">Johnny Cage</h3>
+<figure><video class="compare" data-name="videos/ending-johnnycage" aria-label="Johnny Cage"></video></figure>
+<h3 id="endings-kai">Kai</h3>
+<figure><video class="compare" data-name="videos/ending-kai" aria-label="Kai"></video></figure>
+<h3 id="endings-liu-kang">Liu Kang</h3>
+<figure><video class="compare" data-name="videos/ending-liukang" aria-label="Liu Kang"></video></figure>
+<h3 id="endings-quan-chi">Quan Chi</h3>
+<figure><video class="compare" data-name="videos/ending-quanchi" aria-label="Quan Chi"></video></figure>
+<h3 id="endings-raiden">Raiden</h3>
+<figure><video class="compare" data-name="videos/ending-raiden" aria-label="Raiden"></video></figure>
+<h3 id="endings-reiko">Reiko</h3>
+<figure><video class="compare" data-name="videos/ending-reiko" aria-label="Reiko"></video></figure>
+<h3 id="endings-reptile">Reptile</h3>
+<figure><video class="compare" data-name="videos/ending-reptile" aria-label="Reptile"></video></figure>
+<h3 id="endings-scorpion">Scorpion</h3>
+<figure><video class="compare" data-name="videos/ending-scorpion" aria-label="Scorpion"></video></figure>
+<h3 id="endings-shinnok">Shinnok</h3>
+<figure><video class="compare" data-name="videos/ending-shinnok" aria-label="Shinnok"></video></figure>
+<h3 id="endings-sonya">Sonya</h3>
+<figure><video class="compare" data-name="videos/ending-sonya" aria-label="Sonya"></video></figure>
+<h3 id="endings-sub-zero">Sub-Zero</h3>
+<figure><video class="compare" data-name="videos/ending-subzero" aria-label="Sub-Zero"></video></figure>
+<h3 id="endings-tanya">Tanya</h3>
+<figure><video class="compare" data-name="videos/ending-tanya" aria-label="Tanya"></video></figure>
+<h2 id="special-moves">Special moves</h2>
+<h3 id="special-moves-fujin">Fujin</h3>
+<h4>Whirlwind Spin</h4>
+<figure><video class="compare" data-name="videos/fujin-whirlwind" aria-label="Fujin: Whirlwind Spin"></video></figure>
+<h4>Whirlwind Spin, held</h4>
+<figure><video class="compare" data-name="videos/fujin-whirlwind-held" aria-label="Fujin: Whirlwind Spin, held"></video></figure>
+<h4>Levitate</h4>
+<figure><video class="compare" data-name="videos/fujin-levitate" aria-label="Fujin: Levitate"></video></figure>
+<h4>Levitate Slam</h4>
+<figure><video class="compare" data-name="videos/fujin-levitate-slam" aria-label="Fujin: Levitate Slam"></video></figure>
+<h4>Flying Knee</h4>
+<figure><video class="compare" data-name="videos/fujin-flying-knee" aria-label="Fujin: Flying Knee"></video></figure>
+<h4>Dive Kick</h4>
+<figure><video class="compare" data-name="videos/fujin-dive-kick" aria-label="Fujin: Dive Kick"></video></figure>
+<h3 id="special-moves-jarek">Jarek</h3>
+<h4>Red Star</h4>
+<figure><video class="compare" data-name="videos/jarek-red-star" aria-label="Jarek: Red Star"></video></figure>
+<h4>Cannonball</h4>
+<figure><video class="compare" data-name="videos/jarek-cannonball" aria-label="Jarek: Cannonball"></video></figure>
+<h4>Vertical Cannonball</h4>
+<figure><video class="compare" data-name="videos/jarek-vertical-cannonball" aria-label="Jarek: Vertical Cannonball"></video></figure>
+<h4>Ground Slam</h4>
+<figure><video class="compare" data-name="videos/jarek-ground-slam" aria-label="Jarek: Ground Slam"></video></figure>
+<h3 id="special-moves-jax">Jax</h3>
+<h4>Missile</h4>
+<figure><video class="compare" data-name="videos/jax-missile" aria-label="Jax: Missile"></video></figure>
+<h4>Ground Pound</h4>
+<figure><video class="compare" data-name="videos/jax-ground-pound" aria-label="Jax: Ground Pound"></video></figure>
+<h4>Fireball</h4>
+<figure><video class="compare" data-name="videos/jax-fireball" aria-label="Jax: Fireball"></video></figure>
+<h4>Multi-Slam</h4>
+<figure><video class="compare" data-name="videos/jax-multi-slam" aria-label="Jax: Multi-Slam"></video></figure>
+<h3 id="special-moves-johnny-cage">Johnny Cage</h3>
+<h4>Low Blow</h4>
+<figure><video class="compare" data-name="videos/johnnycage-low-blow" aria-label="Johnny Cage: Low Blow"></video></figure>
+<h4>High Fireball</h4>
+<figure><video class="compare" data-name="videos/johnnycage-high-fireball" aria-label="Johnny Cage: High Fireball"></video></figure>
+<h4>Low Fireball</h4>
+<figure><video class="compare" data-name="videos/johnnycage-low-fireball" aria-label="Johnny Cage: Low Fireball"></video></figure>
+<h4>Shadow Kick</h4>
+<figure><video class="compare" data-name="videos/johnnycage-shadow-kick" aria-label="Johnny Cage: Shadow Kick"></video></figure>
+<h4>Shadow Uppercut</h4>
+<figure><video class="compare" data-name="videos/johnnycage-shadow-uppercut" aria-label="Johnny Cage: Shadow Uppercut"></video></figure>
+<h3 id="special-moves-kai">Kai</h3>
+<h4>Falling Fireball</h4>
+<figure><video class="compare" data-name="videos/kai-falling-fireball" aria-label="Kai: Falling Fireball"></video></figure>
+<h4>Rising Fireball</h4>
+<figure><video class="compare" data-name="videos/kai-rising-fireball" aria-label="Kai: Rising Fireball"></video></figure>
+<h4>Rising Fireball in the air</h4>
+<figure><video class="compare" data-name="videos/kai-air-fireball" aria-label="Kai: Rising Fireball in the air"></video></figure>
+<h4>Air Fist</h4>
+<figure><video class="compare" data-name="videos/kai-air-fist" aria-label="Kai: Air Fist"></video></figure>
+<h4>Powerslide</h4>
+<figure><video class="compare" data-name="videos/kai-powerslide" aria-label="Kai: Powerslide"></video></figure>
+<h4>Hand Walk</h4>
+<figure><video class="compare" data-name="videos/kai-handstand" aria-label="Kai: Hand Walk"></video></figure>
+<h4>Hand Walk, Leg Spin</h4>
+<figure><video class="compare" data-name="videos/kai-handstand-spin" aria-label="Kai: Hand Walk, Leg Spin"></video></figure>
+<h4>Hand Walk, kick</h4>
+<figure><video class="compare" data-name="videos/kai-handstand-kick" aria-label="Kai: Hand Walk, kick"></video></figure>
+<h3 id="special-moves-liu-kang">Liu Kang</h3>
+<h4>High Fireball</h4>
+<figure><video class="compare" data-name="videos/liukang-high-fireball" aria-label="Liu Kang: High Fireball"></video></figure>
+<h4>High Fireball in the air</h4>
+<figure><video class="compare" data-name="videos/liukang-air-fireball" aria-label="Liu Kang: High Fireball in the air"></video></figure>
+<h4>Low Fireball</h4>
+<figure><video class="compare" data-name="videos/liukang-low-fireball" aria-label="Liu Kang: Low Fireball"></video></figure>
+<h4>Flying Kick</h4>
+<figure><video class="compare" data-name="videos/liukang-flying-kick" aria-label="Liu Kang: Flying Kick"></video></figure>
+<h4>Bicycle Kick</h4>
+<figure><video class="compare" data-name="videos/liukang-bicycle-kick" aria-label="Liu Kang: Bicycle Kick"></video></figure>
+<h3 id="special-moves-quan-chi">Quan Chi</h3>
+<h4>Green Skull</h4>
+<figure><video class="compare" data-name="videos/quanchi-green-skull" aria-label="Quan Chi: Green Skull"></video></figure>
+<h4>Weapon Steal</h4>
+<figure><video class="compare" data-name="videos/quanchi-weapon-steal" aria-label="Quan Chi: Weapon Steal"></video></figure>
+<h4>Teleport Stomp</h4>
+<figure><video class="compare" data-name="videos/quanchi-teleport-stomp" aria-label="Quan Chi: Teleport Stomp"></video></figure>
+<h4>Dash Kick</h4>
+<figure><video class="compare" data-name="videos/quanchi-dash-kick" aria-label="Quan Chi: Dash Kick"></video></figure>
+<h3 id="special-moves-raiden">Raiden</h3>
+<h4>Lightning Bolt</h4>
+<figure><video class="compare" data-name="videos/raiden-lightning" aria-label="Raiden: Lightning Bolt"></video></figure>
+<h4>Torpedo</h4>
+<figure><video class="compare" data-name="videos/raiden-torpedo" aria-label="Raiden: Torpedo"></video></figure>
+<h4>Torpedo in the air</h4>
+<figure><video class="compare" data-name="videos/raiden-air-torpedo" aria-label="Raiden: Torpedo in the air"></video></figure>
+<h4>Teleport</h4>
+<figure><video class="compare" data-name="videos/raiden-teleport" aria-label="Raiden: Teleport"></video></figure>
+<h3 id="special-moves-reiko">Reiko</h3>
+<h4>Shurikens</h4>
+<figure><video class="compare" data-name="videos/reiko-shurikens" aria-label="Reiko: Shurikens"></video></figure>
+<h4>Teleport</h4>
+<figure><video class="compare" data-name="videos/reiko-teleport" aria-label="Reiko: Teleport"></video></figure>
+<h4>Teleport in the air</h4>
+<figure><video class="compare" data-name="videos/reiko-air-teleport" aria-label="Reiko: Teleport in the air"></video></figure>
+<h4>Quick Spin Behind</h4>
+<figure><video class="compare" data-name="videos/reiko-spin-behind" aria-label="Reiko: Quick Spin Behind"></video></figure>
+<h4>Flip Kick</h4>
+<figure><video class="compare" data-name="videos/reiko-flip-kick" aria-label="Reiko: Flip Kick"></video></figure>
+<h3 id="special-moves-reptile">Reptile</h3>
+<h4>Acid Spit</h4>
+<figure><video class="compare" data-name="videos/reptile-acid-spit" aria-label="Reptile: Acid Spit"></video></figure>
+<h4>Invisibility</h4>
+<figure><video class="compare" data-name="videos/reptile-invisibility" aria-label="Reptile: Invisibility"></video></figure>
+<h4>Dashing Punch</h4>
+<figure><video class="compare" data-name="videos/reptile-dash-punch" aria-label="Reptile: Dashing Punch"></video></figure>
+<h4>Dashing Crawl</h4>
+<figure><video class="compare" data-name="videos/reptile-crawl" aria-label="Reptile: Dashing Crawl"></video></figure>
+<h3 id="special-moves-scorpion">Scorpion</h3>
+<h4>Spear</h4>
+<figure><video class="compare" data-name="videos/scorpion-spear" aria-label="Scorpion: Spear"></video></figure>
+<h4>Teleport Punch</h4>
+<figure><video class="compare" data-name="videos/scorpion-teleport-punch" aria-label="Scorpion: Teleport Punch"></video></figure>
+<h4>Teleport Punch in the air</h4>
+<figure><video class="compare" data-name="videos/scorpion-air-teleport-punch" aria-label="Scorpion: Teleport Punch in the air"></video></figure>
+<h4>Fire Breath</h4>
+<figure><video class="compare" data-name="videos/scorpion-fire-breath" aria-label="Scorpion: Fire Breath"></video></figure>
+<h3 id="special-moves-sonya">Sonya</h3>
+<h4>Ring Toss</h4>
+<figure><video class="compare" data-name="videos/sonya-ring-toss" aria-label="Sonya: Ring Toss"></video></figure>
+<h4>Leg Throw</h4>
+<figure><video class="compare" data-name="videos/sonya-leg-throw" aria-label="Sonya: Leg Throw"></video></figure>
+<h4>Square Wave Punch</h4>
+<figure><video class="compare" data-name="videos/sonya-square-wave" aria-label="Sonya: Square Wave Punch"></video></figure>
+<h4>Bicycle Kick</h4>
+<figure><video class="compare" data-name="videos/sonya-bicycle-kick" aria-label="Sonya: Bicycle Kick"></video></figure>
+<h4>Cartwheel</h4>
+<figure><video class="compare" data-name="videos/sonya-cartwheel" aria-label="Sonya: Cartwheel"></video></figure>
+<h3 id="special-moves-sub-zero">Sub-Zero</h3>
+<h4>Ice Freeze</h4>
+<figure><video class="compare" data-name="videos/subzero-ice-freeze" aria-label="Sub-Zero: Ice Freeze"></video></figure>
+<h4>Ice Clone</h4>
+<figure><video class="compare" data-name="videos/subzero-ice-clone" aria-label="Sub-Zero: Ice Clone"></video></figure>
+<h4>Ice Clone in the air</h4>
+<figure><video class="compare" data-name="videos/subzero-air-ice-clone" aria-label="Sub-Zero: Ice Clone in the air"></video></figure>
+<h4>Slide</h4>
+<figure><video class="compare" data-name="videos/subzero-slide" aria-label="Sub-Zero: Slide"></video></figure>
+<h3 id="special-moves-tanya">Tanya</h3>
+<h4>Fireball</h4>
+<figure><video class="compare" data-name="videos/tanya-fireball" aria-label="Tanya: Fireball"></video></figure>
+<h4>Air Fireball</h4>
+<figure><video class="compare" data-name="videos/tanya-air-fireball" aria-label="Tanya: Air Fireball"></video></figure>
+<h4>Split Kick</h4>
+<figure><video class="compare" data-name="videos/tanya-split-kick" aria-label="Tanya: Split Kick"></video></figure>
+<h4>Corkscrew Kick</h4>
+<figure><video class="compare" data-name="videos/tanya-corkscrew-kick" aria-label="Tanya: Corkscrew Kick"></video></figure>
+<h2 id="weapons">Weapons</h2>
+<h3 id="weapons-fujin">Fujin</h3>
+<h4>Crossbow</h4>
+<figure><video class="compare" data-name="videos/fujin-crossbow" aria-label="Fujin: Crossbow"></video></figure>
+<h3 id="weapons-jarek">Jarek</h3>
+<h4>Black Dragon Sword</h4>
+<figure><video class="compare" data-name="videos/jarek-weapon" aria-label="Jarek: Black Dragon Sword"></video></figure>
+<h3 id="weapons-jax">Jax</h3>
+<h4>Spiked Club</h4>
+<figure><video class="compare" data-name="videos/jax-weapon" aria-label="Jax: Spiked Club"></video></figure>
+<h3 id="weapons-johnny-cage">Johnny Cage</h3>
+<h4>Broad Sword</h4>
+<figure><video class="compare" data-name="videos/johnnycage-weapon" aria-label="Johnny Cage: Broad Sword"></video></figure>
+<h3 id="weapons-kai">Kai</h3>
+<h4>Ghurka Knife</h4>
+<figure><video class="compare" data-name="videos/kai-weapon" aria-label="Kai: Ghurka Knife"></video></figure>
+<h3 id="weapons-liu-kang">Liu Kang</h3>
+<h4>Dragon Sword</h4>
+<figure><video class="compare" data-name="videos/liukang-dragon-sword" aria-label="Liu Kang: Dragon Sword"></video></figure>
+<h3 id="weapons-quan-chi">Quan Chi</h3>
+<h4>Spiked Mace</h4>
+<figure><video class="compare" data-name="videos/quanchi-spiked-mace" aria-label="Quan Chi: Spiked Mace"></video></figure>
+<h3 id="weapons-raiden">Raiden</h3>
+<h4>Warhammer</h4>
+<figure><video class="compare" data-name="videos/raiden-warhammer" aria-label="Raiden: Warhammer"></video></figure>
+<h3 id="weapons-reiko">Reiko</h3>
+<h4>Spiked Club</h4>
+<figure><video class="compare" data-name="videos/reiko-spiked-club" aria-label="Reiko: Spiked Club"></video></figure>
+<h3 id="weapons-reptile">Reptile</h3>
+<h4>Battle Axe</h4>
+<figure><video class="compare" data-name="videos/reptile-weapon" aria-label="Reptile: Battle Axe"></video></figure>
+<h3 id="weapons-scorpion">Scorpion</h3>
+<h4>Long Sword</h4>
+<figure><video class="compare" data-name="videos/scorpion-long-sword" aria-label="Scorpion: Long Sword"></video></figure>
+<h3 id="weapons-shinnok">Shinnok</h3>
+<h4>Battle Staff</h4>
+<figure><video class="compare" data-name="videos/shinnok-battle-staff" aria-label="Shinnok: Battle Staff"></video></figure>
+<h3 id="weapons-sonya">Sonya</h3>
+<h4>Wind Blade</h4>
+<figure><video class="compare" data-name="videos/sonya-wind-blade" aria-label="Sonya: Wind Blade"></video></figure>
+<h3 id="weapons-sub-zero">Sub-Zero</h3>
+<h4>Ice Staff</h4>
+<figure><video class="compare" data-name="videos/subzero-ice-staff" aria-label="Sub-Zero: Ice Staff"></video></figure>
+<h3 id="weapons-tanya">Tanya</h3>
+<h4>Boomerang</h4>
+<figure><video class="compare" data-name="videos/tanya-boomerang" aria-label="Tanya: Boomerang"></video></figure>
+<h2 id="throws">Throws</h2>
+<h3 id="throws-fujin">Fujin</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/fujin-throw-lp" aria-label="Fujin: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/fujin-throw-lk" aria-label="Fujin: Throw with low kick"></video></figure>
+<h3 id="throws-jarek">Jarek</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/jarek-throw-lp" aria-label="Jarek: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/jarek-throw-lk" aria-label="Jarek: Throw with low kick"></video></figure>
+<h3 id="throws-jax">Jax</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/jax-throw-lp" aria-label="Jax: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/jax-throw-lk" aria-label="Jax: Throw with low kick"></video></figure>
+<h3 id="throws-johnny-cage">Johnny Cage</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/johnnycage-throw-lp" aria-label="Johnny Cage: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/johnnycage-throw-lk" aria-label="Johnny Cage: Throw with low kick"></video></figure>
+<h3 id="throws-kai">Kai</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/kai-throw-lp" aria-label="Kai: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/kai-throw-lk" aria-label="Kai: Throw with low kick"></video></figure>
+<h3 id="throws-liu-kang">Liu Kang</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/liukang-throw-lp" aria-label="Liu Kang: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/liukang-throw-lk" aria-label="Liu Kang: Throw with low kick"></video></figure>
+<h3 id="throws-quan-chi">Quan Chi</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/quanchi-throw-lp" aria-label="Quan Chi: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/quanchi-throw-lk" aria-label="Quan Chi: Throw with low kick"></video></figure>
+<h4>Air Throw</h4>
+<figure><video class="compare" data-name="videos/quanchi-air-throw" aria-label="Quan Chi: Air Throw"></video></figure>
+<h3 id="throws-raiden">Raiden</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/raiden-throw-lp" aria-label="Raiden: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/raiden-throw-lk" aria-label="Raiden: Throw with low kick"></video></figure>
+<h3 id="throws-reiko">Reiko</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/reiko-throw-lp" aria-label="Reiko: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/reiko-throw-lk" aria-label="Reiko: Throw with low kick"></video></figure>
+<h3 id="throws-reptile">Reptile</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/reptile-throw-lp" aria-label="Reptile: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/reptile-throw-lk" aria-label="Reptile: Throw with low kick"></video></figure>
+<h3 id="throws-scorpion">Scorpion</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/scorpion-throw-lp" aria-label="Scorpion: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/scorpion-throw-lk" aria-label="Scorpion: Throw with low kick"></video></figure>
+<h4>Air Throw</h4>
+<figure><video class="compare" data-name="videos/scorpion-air-throw" aria-label="Scorpion: Air Throw"></video></figure>
+<h3 id="throws-shinnok">Shinnok</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/shinnok-throw-lp" aria-label="Shinnok: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/shinnok-throw-lk" aria-label="Shinnok: Throw with low kick"></video></figure>
+<h3 id="throws-sonya">Sonya</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/sonya-throw-lp" aria-label="Sonya: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/sonya-throw-lk" aria-label="Sonya: Throw with low kick"></video></figure>
+<h4>Air Throw</h4>
+<figure><video class="compare" data-name="videos/sonya-air-throw" aria-label="Sonya: Air Throw"></video></figure>
+<h3 id="throws-sub-zero">Sub-Zero</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/subzero-throw-lp" aria-label="Sub-Zero: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/subzero-throw-lk" aria-label="Sub-Zero: Throw with low kick"></video></figure>
+<h3 id="throws-tanya">Tanya</h3>
+<h4>Throw with low punch</h4>
+<figure><video class="compare" data-name="videos/tanya-throw-lp" aria-label="Tanya: Throw with low punch"></video></figure>
+<h4>Throw with low kick</h4>
+<figure><video class="compare" data-name="videos/tanya-throw-lk" aria-label="Tanya: Throw with low kick"></video></figure>
+<h2 id="attract-mode">Attract mode</h2>
+<h3 id="attract-mode-intro">Intro</h3>
+<figure><video class="compare" data-name="videos/attract-intro" aria-label="Intro"></video></figure>
+<h3 id="attract-mode-midway-logo">Midway logo</h3>
+<figure><video class="compare" data-name="videos/attract-midway" aria-label="Midway logo"></video></figure>
+<h3 id="attract-mode-zeus-logo">Zeus logo</h3>
+<figure><video class="compare" data-name="videos/attract-zeus" aria-label="Zeus logo"></video></figure>
+<h3 id="attract-mode-title">Title</h3>
+<figure><video class="compare" data-name="videos/attract-title" aria-label="Title"></video></figure>
+<h3 id="attract-mode-medallion">Medallion</h3>
+<figure><video class="compare" data-name="videos/attract-medallion" aria-label="Medallion"></video></figure>
+<h3 id="attract-mode-the-greatest-warrior">The Greatest Warrior</h3>
+<figure><video class="compare" data-name="videos/attract-greatest" aria-label="The Greatest Warrior"></video></figure>
+<h3 id="attract-mode-reiko-against-shinnok">Reiko against Shinnok</h3>
+<figure><video class="compare" data-name="videos/attract-demo1" aria-label="Reiko against Shinnok"></video></figure>
+<h3 id="attract-mode-kai-against-sub-zero">Kai against Sub-Zero</h3>
+<figure><video class="compare" data-name="videos/attract-demo2" aria-label="Kai against Sub-Zero"></video></figure>
+<h2 id="biographies">Biographies</h2>
+<h3 id="biographies-fujin">Fujin</h3>
+<figure><video class="compare" data-name="videos/attract-bio-fujin" aria-label="Fujin"></video></figure>
+<h3 id="biographies-jarek">Jarek</h3>
+<figure><video class="compare" data-name="videos/attract-bio-jarek" aria-label="Jarek"></video></figure>
+<h3 id="biographies-jax">Jax</h3>
+<figure><video class="compare" data-name="videos/attract-bio-jax" aria-label="Jax"></video></figure>
+<h3 id="biographies-johnny-cage">Johnny Cage</h3>
+<figure><video class="compare" data-name="videos/attract-bio-johnnycage" aria-label="Johnny Cage"></video></figure>
+<h3 id="biographies-kai">Kai</h3>
+<figure><video class="compare" data-name="videos/attract-bio-kai" aria-label="Kai"></video></figure>
+<h3 id="biographies-liu-kang">Liu Kang</h3>
+<figure><video class="compare" data-name="videos/attract-bio-liukang" aria-label="Liu Kang"></video></figure>
+<h3 id="biographies-quan-chi">Quan Chi</h3>
+<figure><video class="compare" data-name="videos/attract-bio-quanchi" aria-label="Quan Chi"></video></figure>
+<h3 id="biographies-raiden">Raiden</h3>
+<figure><video class="compare" data-name="videos/attract-bio-raiden" aria-label="Raiden"></video></figure>
+<h3 id="biographies-reiko">Reiko</h3>
+<figure><video class="compare" data-name="videos/attract-bio-reiko" aria-label="Reiko"></video></figure>
+<h3 id="biographies-reptile">Reptile</h3>
+<figure><video class="compare" data-name="videos/attract-bio-reptile" aria-label="Reptile"></video></figure>
+<h3 id="biographies-scorpion">Scorpion</h3>
+<figure><video class="compare" data-name="videos/attract-bio-scorpion" aria-label="Scorpion"></video></figure>
+<h3 id="biographies-shinnok">Shinnok</h3>
+<figure><video class="compare" data-name="videos/attract-bio-shinnok" aria-label="Shinnok"></video></figure>
+<h3 id="biographies-sonya">Sonya</h3>
+<figure><video class="compare" data-name="videos/attract-bio-sonya" aria-label="Sonya"></video></figure>
+<h3 id="biographies-sub-zero">Sub-Zero</h3>
+<figure><video class="compare" data-name="videos/attract-bio-subzero" aria-label="Sub-Zero"></video></figure>
+<h3 id="biographies-tanya">Tanya</h3>
+<figure><video class="compare" data-name="videos/attract-bio-tanya" aria-label="Tanya"></video></figure>
+<h2 id="menus">Menus</h2>
+<h3 id="menus-start">Start</h3>
+<h4>1 on 1</h4>
+<figure><video class="compare" data-name="videos/menu-coin-up" aria-label="Start: 1 on 1"></video></figure>
+<h3 id="menus-select-your-fighter">Select Your Fighter</h3>
+<h4>One player</h4>
+<figure><video class="compare" data-name="videos/select-one-player" aria-label="Select Your Fighter: One player"></video></figure>
+<h3 id="menus-choose-your-destiny">Choose Your Destiny</h3>
+<h4>Moving through the towers</h4>
+<figure><video class="compare" data-name="videos/destiny-towers" aria-label="Choose Your Destiny: Moving through the towers"></video></figure>
+<h4>Choose Difficulty</h4>
+<figure><video class="compare" data-name="videos/destiny-confirm" aria-label="Choose Your Destiny: Choose Difficulty"></video></figure>
+<h4>Rotate Column</h4>
+<figure><video class="compare" data-name="videos/destiny-rotate" aria-label="Choose Your Destiny: Rotate Column"></video></figure>
+<h3 id="menus-game-over">Game Over</h3>
+<figure><video class="compare" data-name="videos/continue-game-over" aria-label="Game Over"></video></figure>
+
+</main>
+<aside class="toc" aria-labelledby="toc"><p id="toc">On this page</p>
+<a href="#arenas">Arenas</a>
+<div><a href="#arenas-elder-gods">Elder Gods</a>
+<a href="#arenas-goro-s-lair">Goro's Lair</a>
+<a href="#arenas-living-forest">Living Forest</a>
+<a href="#arenas-reptile-s-lair">Reptile's Lair</a>
+<a href="#arenas-shaolin-temple">Shaolin Temple</a>
+<a href="#arenas-the-prison">The Prison</a>
+<a href="#arenas-the-tomb">The Tomb</a>
+<a href="#arenas-the-well">The Well</a>
+<a href="#arenas-wind-world">Wind World</a>
+</div>
+<a href="#fatalities">Fatalities</a>
+<div><a href="#fatalities-fujin">Fujin</a>
+<a href="#fatalities-jarek">Jarek</a>
+<a href="#fatalities-jax">Jax</a>
+<a href="#fatalities-johnny-cage">Johnny Cage</a>
+<a href="#fatalities-kai">Kai</a>
+<a href="#fatalities-liu-kang">Liu Kang</a>
+<a href="#fatalities-quan-chi">Quan Chi</a>
+<a href="#fatalities-raiden">Raiden</a>
+<a href="#fatalities-reiko">Reiko</a>
+<a href="#fatalities-reptile">Reptile</a>
+<a href="#fatalities-scorpion">Scorpion</a>
+<a href="#fatalities-shinnok">Shinnok</a>
+<a href="#fatalities-sonya">Sonya</a>
+<a href="#fatalities-sub-zero">Sub-Zero</a>
+<a href="#fatalities-tanya">Tanya</a>
+<a href="#fatalities-stage-fatalities">Stage fatalities</a>
+</div>
+<a href="#endings">Endings</a>
+<div><a href="#endings-defeat-of-shinnok">Defeat of Shinnok</a>
+<a href="#endings-fujin">Fujin</a>
+<a href="#endings-jarek">Jarek</a>
+<a href="#endings-jax">Jax</a>
+<a href="#endings-johnny-cage">Johnny Cage</a>
+<a href="#endings-kai">Kai</a>
+<a href="#endings-liu-kang">Liu Kang</a>
+<a href="#endings-quan-chi">Quan Chi</a>
+<a href="#endings-raiden">Raiden</a>
+<a href="#endings-reiko">Reiko</a>
+<a href="#endings-reptile">Reptile</a>
+<a href="#endings-scorpion">Scorpion</a>
+<a href="#endings-shinnok">Shinnok</a>
+<a href="#endings-sonya">Sonya</a>
+<a href="#endings-sub-zero">Sub-Zero</a>
+<a href="#endings-tanya">Tanya</a>
+</div>
+<a href="#special-moves">Special moves</a>
+<div><a href="#special-moves-fujin">Fujin</a>
+<a href="#special-moves-jarek">Jarek</a>
+<a href="#special-moves-jax">Jax</a>
+<a href="#special-moves-johnny-cage">Johnny Cage</a>
+<a href="#special-moves-kai">Kai</a>
+<a href="#special-moves-liu-kang">Liu Kang</a>
+<a href="#special-moves-quan-chi">Quan Chi</a>
+<a href="#special-moves-raiden">Raiden</a>
+<a href="#special-moves-reiko">Reiko</a>
+<a href="#special-moves-reptile">Reptile</a>
+<a href="#special-moves-scorpion">Scorpion</a>
+<a href="#special-moves-sonya">Sonya</a>
+<a href="#special-moves-sub-zero">Sub-Zero</a>
+<a href="#special-moves-tanya">Tanya</a>
+</div>
+<a href="#weapons">Weapons</a>
+<div><a href="#weapons-fujin">Fujin</a>
+<a href="#weapons-jarek">Jarek</a>
+<a href="#weapons-jax">Jax</a>
+<a href="#weapons-johnny-cage">Johnny Cage</a>
+<a href="#weapons-kai">Kai</a>
+<a href="#weapons-liu-kang">Liu Kang</a>
+<a href="#weapons-quan-chi">Quan Chi</a>
+<a href="#weapons-raiden">Raiden</a>
+<a href="#weapons-reiko">Reiko</a>
+<a href="#weapons-reptile">Reptile</a>
+<a href="#weapons-scorpion">Scorpion</a>
+<a href="#weapons-shinnok">Shinnok</a>
+<a href="#weapons-sonya">Sonya</a>
+<a href="#weapons-sub-zero">Sub-Zero</a>
+<a href="#weapons-tanya">Tanya</a>
+</div>
+<a href="#throws">Throws</a>
+<div><a href="#throws-fujin">Fujin</a>
+<a href="#throws-jarek">Jarek</a>
+<a href="#throws-jax">Jax</a>
+<a href="#throws-johnny-cage">Johnny Cage</a>
+<a href="#throws-kai">Kai</a>
+<a href="#throws-liu-kang">Liu Kang</a>
+<a href="#throws-quan-chi">Quan Chi</a>
+<a href="#throws-raiden">Raiden</a>
+<a href="#throws-reiko">Reiko</a>
+<a href="#throws-reptile">Reptile</a>
+<a href="#throws-scorpion">Scorpion</a>
+<a href="#throws-shinnok">Shinnok</a>
+<a href="#throws-sonya">Sonya</a>
+<a href="#throws-sub-zero">Sub-Zero</a>
+<a href="#throws-tanya">Tanya</a>
+</div>
+<a href="#attract-mode">Attract mode</a>
+<div><a href="#attract-mode-intro">Intro</a>
+<a href="#attract-mode-midway-logo">Midway logo</a>
+<a href="#attract-mode-zeus-logo">Zeus logo</a>
+<a href="#attract-mode-title">Title</a>
+<a href="#attract-mode-medallion">Medallion</a>
+<a href="#attract-mode-the-greatest-warrior">The Greatest Warrior</a>
+<a href="#attract-mode-reiko-against-shinnok">Reiko against Shinnok</a>
+<a href="#attract-mode-kai-against-sub-zero">Kai against Sub-Zero</a>
+</div>
+<a href="#biographies">Biographies</a>
+<div><a href="#biographies-fujin">Fujin</a>
+<a href="#biographies-jarek">Jarek</a>
+<a href="#biographies-jax">Jax</a>
+<a href="#biographies-johnny-cage">Johnny Cage</a>
+<a href="#biographies-kai">Kai</a>
+<a href="#biographies-liu-kang">Liu Kang</a>
+<a href="#biographies-quan-chi">Quan Chi</a>
+<a href="#biographies-raiden">Raiden</a>
+<a href="#biographies-reiko">Reiko</a>
+<a href="#biographies-reptile">Reptile</a>
+<a href="#biographies-scorpion">Scorpion</a>
+<a href="#biographies-shinnok">Shinnok</a>
+<a href="#biographies-sonya">Sonya</a>
+<a href="#biographies-sub-zero">Sub-Zero</a>
+<a href="#biographies-tanya">Tanya</a>
+</div>
+<a href="#menus">Menus</a>
+<div><a href="#menus-start">Start</a>
+<a href="#menus-select-your-fighter">Select Your Fighter</a>
+<a href="#menus-choose-your-destiny">Choose Your Destiny</a>
+<a href="#menus-game-over">Game Over</a>
+</div>
+</aside>
+<script>{
+const mark = links => {
+	const at = Math.max(0, links.findLastIndex(a => document.getElementById(a.hash.slice(1)).getBoundingClientRect().top < 200));
+	links.forEach((a, i) => i === at ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'));
+};
+const update = () => { mark([...document.querySelectorAll('.toc>a')]); document.querySelectorAll('.toc div a').forEach(a => a.removeAttribute('aria-current')); mark([...document.querySelectorAll('.toc>[aria-current]+div a')]); };
+addEventListener('scroll', update, { passive: true }); update();
+}</script>
+</body></html>

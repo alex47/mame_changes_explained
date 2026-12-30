@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Textures</title>
+<style>
+body{display:flex;gap:2em;margin:0;font-family:system-ui,sans-serif}
+nav{flex:0 0 320px;position:sticky;top:0;height:100vh;overflow:auto;background:#f0f0f0;font-size:14px;line-height:1.35}
+nav a{display:flex;gap:10px;padding:8px 12px;background:#f0f0f0;color:#1b1b1b;text-decoration:none}
+nav b{flex:0 0 1.4em;text-align:right;font-weight:400;color:#595959}
+nav a:hover{background:#dcdcdc}
+nav a:focus-visible{outline:2px solid #2457c5;outline-offset:-2px}
+nav a[aria-current]{background:#2457c5;color:#fff}
+nav a[aria-current] b{color:inherit}
+nav hr{margin:12px;border:0;border-top:1px solid #b0b0b0}
+main{flex:1;min-width:0;padding:0 1em 2em 0;line-height:1.5}
+.toc{flex:0 0 170px;box-sizing:border-box;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;padding:24px 16px 0 0;font-size:14px;line-height:1.35}
+main:has(+.toc) figure:last-child{min-height:calc(100vh - 98px)}   /* so that the last heading can reach the top as well */
+.toc p{margin:0 0 6px;font-weight:700}
+.toc a{display:block;padding:6px 12px;border-left:2px solid #d0d0d0;color:#444;text-decoration:none}
+.toc a:hover{color:#1b1b1b;border-color:#767676}
+.toc div{display:none}
+.toc [aria-current]+div{display:block}
+.toc div a{padding:3px 8px 3px 26px;font-size:13px}
+.toc a[aria-current]{border-color:#2457c5;color:#2457c5;font-weight:600}
+h1{margin:20px 0 16px;line-height:1.2}
+h2{margin:28px 0 12px;font-size:22px;line-height:1.2}
+h3{margin:20px 0 8px;font-size:18px;line-height:1.2}
+h4{margin:16px 0 8px;font-size:16px;font-weight:400;line-height:1.2}
+p,pre,table,ul{margin:0 0 16px}
+h1+p{margin-bottom:28px}
+pre{background:#f0f0f0;padding:16px;font-size:14px;overflow:auto}
+table{border-collapse:collapse}
+th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #d0d0d0}
+.registers{width:100%;table-layout:fixed}
+.registers th{box-sizing:border-box}
+.registers th:nth-child(1){width:8%}
+.registers th:nth-child(2){width:20%}
+.registers th:nth-child(3){width:18%}
+.registers th:nth-child(4){width:15%}
+.registers th:nth-child(5){width:15%}
+.registers th:nth-child(6){width:14%}
+.used{font-weight:700}
+.unused{color:#767676}
+figure{margin:0 0 28px;max-width:1000px}
+.compare-controls{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.compare-controls input{flex:1;min-width:0}
+.compare-controls p{flex:1;margin:0}
+.compare-controls button{display:flex;gap:7px;align-items:center;justify-content:center;width:84px;padding:4px 8px;font:inherit}
+.compare-controls .sound{width:36px;height:33px;padding:0}
+img-comparison-slider{display:block;width:100%;--divider-width:3px;--divider-shadow:0 0 5px #000}
+img-comparison-slider svg{filter:drop-shadow(0 0 3px #000)}
+img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image-rendering:pixelated}
+</style></head><body>
+<nav>
+<a href="index.html"><b></b><span>Overview</span></a>
+<a href="comparison-mortal-kombat-4.html"><b></b><span>Comparison - Mortal Kombat 4</span></a>
+<a href="comparison-invasion.html"><b></b><span>Comparison - Invasion</span></a>
+<a href="open-points.html"><b></b><span>Open points</span></a>
+<hr>
+<a href="commands.html"><b>1</b><span>Commands</span></a>
+<a href="projection.html"><b>2</b><span>Projection</span></a>
+<a href="rasterization.html"><b>3</b><span>Rasterization</span></a>
+<a href="culling.html"><b>4</b><span>Culling</span></a>
+<a href="depth.html"><b>5</b><span>Depth</span></a>
+<a href="textures.html" aria-current=page><b>6</b><span>Textures</span></a>
+<a href="blending.html"><b>7</b><span>Blending</span></a>
+<a href="lighting.html"><b>8</b><span>Lighting</span></a>
+<a href="fog.html"><b>9</b><span>Fog</span></a>
+<a href="solid-colours.html"><b>10</b><span>Solid colours</span></a>
+<a href="interrupt.html"><b>11</b><span>Interrupt</span></a>
+<a href="memory-access.html"><b>12</b><span>Memory access</span></a>
+<a href="game-speed.html"><b>13</b><span>Game speed</span></a>
+<a href="registers.html"><b>14</b><span>Registers</span></a>
+</nav>
+<script>document.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})</script>
+<main>
+<h1>Textures</h1>
+<p>In MAME, textures can be shifted by half a texel, have wrong colours at their edges, or be read in the wrong format. This change reads them like the Zeus chip does.</p>
+<p>In the changed code: <code>zeus_draw_quad</code>, <code>set_source</code>, <code>get_texel</code>, <code>render_poly</code></p>
+<h2 id="texture-position">Texture position</h2>
+<p>With fraction bits, u and v can point between two texels. The game sets their number in <a href="registers.html#0x04">register 0x04</a>, separately for u and v.</p>
+<p>In MAME, a whole number is always <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1331-L1332">the centre of a texel</a>. Based on <a href="index.html#how-it-was-checked">tests</a>, this is only correct without fraction bits:</p>
+<ul>
+<li><b>Without fraction bits</b>, the centre of texel 3 is at u = 3.</li>
+<li><b>With fraction bits</b>, the centre of texel 3 is at u = 3.5.</li>
+</ul>
+<p>This change subtracts half a texel if there are fraction bits.</p>
+<p>Mortal Kombat 4 uses fraction bits for most of its textures, so they move by half a texel. Invasion does not use them, so its textures stay in the same place.</p>
+<h2 id="texture-edges">Texture edges</h2>
+<p>At the edges of a quad, u and v can point outside the texture. MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L207-L211">does not check this</a>, so it shows wrong texels there and can even read outside the texture memory. Based on tests, the Zeus chip wraps u, but not v:</p>
+<ul>
+<li><b>u:</b> it wraps at the width of the texture, but after 256 texels at most. Each fraction bit halves this maximum, to 128, 64 or 32, because u only has 8 bits in total.</li>
+<li><b>v:</b> above or below the texture, the Zeus chip reads the texture memory next to it.</li>
+</ul>
+<p>This change uses the width of the texture and a mask from <a href="registers.html#0x06">register 0x06</a> to decide where u wraps. MAME ignores the mask:</p>
+<pre>column = floor(u) & (u_mask >> u_fraction_bits) & (texture_width - 1)</pre>
+<p>Mortal Kombat 4 always sends 255, and Invasion the width of the texture minus 1. Both values fit a mask, but it could not be confirmed that the Zeus chip uses this register.</p>
+<p>This change also keeps every read inside the texture memory.</p>
+<h2 id="bilinear-filter">Bilinear filter</h2>
+<p>MAME's bilinear filter works <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1356">in steps of 1/256 texel</a>. Based on tests, the Zeus chip only uses steps of 1/16 texel. It also rounds down the share of each of the four texels, so together they can be less than 100%. Mixed colours can therefore be slightly darker than in MAME. This change does the same.</p>
+<h2 id="transparent-texels">Transparent texels</h2>
+<p>MAME and the Zeus chip both skip a pixel if its nearest texel is transparent.</p>
+<p>At the edge of a transparent part, the bilinear filter also mixes in transparent texels. MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1279-L1281">replaces them with the nearest texel</a>. Based on tests, the Zeus chip mixes them in like any other texel, so their colour shows slightly at these edges.</p>
+<p>If a pixel is exactly halfway between two texels, MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1275">takes the left or upper one</a> as the nearest. Based on tests, the Zeus chip takes the right or lower one.</p>
+<h2 id="2-bit-textures">2-bit textures</h2>
+<p>MAME reads textures with 8 or 4 bits per texel. Based on tests, the Zeus chip also has 2-bit ones. The game selects this with two bits in <a href="registers.html#0x06">register 0x06</a>. MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1190-L1197">only checks one of them</a>, so it reads 2-bit textures as 4-bit ones. The texture then only fills the left half, and the right half shows other data from the texture memory.</p>
+<p>This change adds 2-bit textures. Only Mortal Kombat 4 uses them.</p>
+<h2 id="earlier-work">Earlier work</h2>
+<p><a href="https://github.com/mamedev/mame/pull/16168">Pull request 16168</a> already kept every read inside the texture memory, but it was reverted later.</p>
+
+</main>
+</body></html>

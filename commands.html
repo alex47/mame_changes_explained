@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Commands</title>
+<style>
+body{display:flex;gap:2em;margin:0;font-family:system-ui,sans-serif}
+nav{flex:0 0 320px;position:sticky;top:0;height:100vh;overflow:auto;background:#f0f0f0;font-size:14px;line-height:1.35}
+nav a{display:flex;gap:10px;padding:8px 12px;background:#f0f0f0;color:#1b1b1b;text-decoration:none}
+nav b{flex:0 0 1.4em;text-align:right;font-weight:400;color:#595959}
+nav a:hover{background:#dcdcdc}
+nav a:focus-visible{outline:2px solid #2457c5;outline-offset:-2px}
+nav a[aria-current]{background:#2457c5;color:#fff}
+nav a[aria-current] b{color:inherit}
+nav hr{margin:12px;border:0;border-top:1px solid #b0b0b0}
+main{flex:1;min-width:0;padding:0 1em 2em 0;line-height:1.5}
+.toc{flex:0 0 170px;box-sizing:border-box;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;padding:24px 16px 0 0;font-size:14px;line-height:1.35}
+main:has(+.toc) figure:last-child{min-height:calc(100vh - 98px)}   /* so that the last heading can reach the top as well */
+.toc p{margin:0 0 6px;font-weight:700}
+.toc a{display:block;padding:6px 12px;border-left:2px solid #d0d0d0;color:#444;text-decoration:none}
+.toc a:hover{color:#1b1b1b;border-color:#767676}
+.toc div{display:none}
+.toc [aria-current]+div{display:block}
+.toc div a{padding:3px 8px 3px 26px;font-size:13px}
+.toc a[aria-current]{border-color:#2457c5;color:#2457c5;font-weight:600}
+h1{margin:20px 0 16px;line-height:1.2}
+h2{margin:28px 0 12px;font-size:22px;line-height:1.2}
+h3{margin:20px 0 8px;font-size:18px;line-height:1.2}
+h4{margin:16px 0 8px;font-size:16px;font-weight:400;line-height:1.2}
+p,pre,table,ul{margin:0 0 16px}
+h1+p{margin-bottom:28px}
+pre{background:#f0f0f0;padding:16px;font-size:14px;overflow:auto}
+table{border-collapse:collapse}
+th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #d0d0d0}
+.registers{width:100%;table-layout:fixed}
+.registers th{box-sizing:border-box}
+.registers th:nth-child(1){width:8%}
+.registers th:nth-child(2){width:20%}
+.registers th:nth-child(3){width:18%}
+.registers th:nth-child(4){width:15%}
+.registers th:nth-child(5){width:15%}
+.registers th:nth-child(6){width:14%}
+.used{font-weight:700}
+.unused{color:#767676}
+figure{margin:0 0 28px;max-width:1000px}
+.compare-controls{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.compare-controls input{flex:1;min-width:0}
+.compare-controls p{flex:1;margin:0}
+.compare-controls button{display:flex;gap:7px;align-items:center;justify-content:center;width:84px;padding:4px 8px;font:inherit}
+.compare-controls .sound{width:36px;height:33px;padding:0}
+img-comparison-slider{display:block;width:100%;--divider-width:3px;--divider-shadow:0 0 5px #000}
+img-comparison-slider svg{filter:drop-shadow(0 0 3px #000)}
+img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image-rendering:pixelated}
+</style></head><body>
+<nav>
+<a href="index.html"><b></b><span>Overview</span></a>
+<a href="comparison-mortal-kombat-4.html"><b></b><span>Comparison - Mortal Kombat 4</span></a>
+<a href="comparison-invasion.html"><b></b><span>Comparison - Invasion</span></a>
+<a href="open-points.html"><b></b><span>Open points</span></a>
+<hr>
+<a href="commands.html" aria-current=page><b>1</b><span>Commands</span></a>
+<a href="projection.html"><b>2</b><span>Projection</span></a>
+<a href="rasterization.html"><b>3</b><span>Rasterization</span></a>
+<a href="culling.html"><b>4</b><span>Culling</span></a>
+<a href="depth.html"><b>5</b><span>Depth</span></a>
+<a href="textures.html"><b>6</b><span>Textures</span></a>
+<a href="blending.html"><b>7</b><span>Blending</span></a>
+<a href="lighting.html"><b>8</b><span>Lighting</span></a>
+<a href="fog.html"><b>9</b><span>Fog</span></a>
+<a href="solid-colours.html"><b>10</b><span>Solid colours</span></a>
+<a href="interrupt.html"><b>11</b><span>Interrupt</span></a>
+<a href="memory-access.html"><b>12</b><span>Memory access</span></a>
+<a href="game-speed.html"><b>13</b><span>Game speed</span></a>
+<a href="registers.html"><b>14</b><span>Registers</span></a>
+</nav>
+<script>document.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})</script>
+<main>
+<h1>Commands</h1>
+<p>The game controls the Zeus chip with commands, each with a number. MAME has <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L752-L955">a fixed list</a> of what each number does. The numbers differ between the games and even between versions of a game, so MAME needs special cases, for example for version 1.0 of Mortal Kombat 4. The Zeus chip has no such list. The game loads the instructions for each command into the Zeus chip (the microcode), and the number only says where they start. This change reads what a command does from the microcode.</p>
+<p>In the changed code: <code>zeus_read_microcode</code>, <code>zeus_fifo_process</code></p>
+<h2 id="command-numbers">Command numbers</h2>
+<p>The games use different numbers for the same commands. One number can also do two things, depending on the microcode that is loaded:</p>
+<table>
+<tr><th>Command</th><th>Mortal Kombat 4</th><th>Invasion</th></tr>
+<tr><td>draw a quad</td><td>0x25</td><td>0x30</td></tr>
+<tr><td>clear the frame buffer</td><td>0x25</td><td>0x30</td></tr>
+<tr><td>set the light vector</td><td>0x23</td><td>0x2E</td></tr>
+<tr><td>set the <a href="depth.html#depth-scale">depth scale</a></td><td>0x70</td><td>0x2D</td></tr>
+</table>
+<p>For example, Mortal Kombat 4 uses 0x25 for two commands. The microcode that is loaded at that moment decides which one it is:</p>
+<ul>
+<li><b>If it writes register 0x60</b>, 0x25 draws a quad.</li>
+<li><b>If it writes register 0x52</b>, 0x25 clears the frame buffer.</li>
+</ul>
+<p>MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L912-L928">guesses this from the data</a> of the command.</p>
+<h2 id="reading-the-microcode">Reading the microcode</h2>
+<p>This change does not run the microcode. It only reads the instructions of a command to find out what it does, mainly from the registers that they write. MAME's own code then carries out the command, as before:</p>
+<table>
+<tr><th>Register</th><th>The command</th></tr>
+<tr><td><a href="registers.html#0x06">0x06</a></td><td>sets the texture</td></tr>
+<tr><td><a href="registers.html#0x50">0x52</a></td><td>clears the frame buffer</td></tr>
+<tr><td><a href="registers.html#0x58">0x58</a></td><td>loads blocks</td></tr>
+<tr><td><a href="registers.html#0x60">0x60</a></td><td>draws a quad</td></tr>
+<tr><td><a href="registers.html#0x70">0x74</a></td><td>sets the rotation matrix and the position</td></tr>
+</table>
+<p>The rotation matrix, the light vector and the depth scale are not stored in registers, but in a separate memory inside the Zeus chip. This change recognizes the commands for the light vector and the depth scale by where the microcode writes in this memory.</p>
+<p>This change also reads four other things from the microcode:</p>
+<ul>
+<li><b>How much data belongs to the command.</b> In Invasion, the same number can set one rotation matrix or combine two into one. The amount of data tells them apart.</li>
+<li><b>In which order the vertices come.</b> Mortal Kombat 4 uses a different order for mirrored fighters.</li>
+<li><b>Where the next command comes from.</b> Most quads are not sent one by one. They are in the texture memory, in lists of commands that the Zeus chip reads by itself.</li>
+<li><b>Whether the command waits.</b> Some commands wait until the last quad is finished (see <a href="blending.html#last-quad-of-an-object">Blending</a>).</li>
+</ul>
+<h2 id="texture">Texture</h2>
+<p>The game says in one of two ways which texture a quad uses:</p>
+<ul>
+<li>in registers <a href="registers.html#0x00">0x00</a> and <a href="registers.html#0x06">0x06</a></li>
+<li>together with the command that draws the quads. The microcode then copies this into the same registers.</li>
+</ul>
+<p>MAME handles the two cases separately. This change also copies the address and the format of the texture into these registers, so it only has to look there.</p>
+<h2 id="loading-blocks">Loading blocks</h2>
+<p>The game can load palettes, light tables and microcode from the texture memory into the Zeus chip, in blocks of 8 bytes. Invasion also writes some of its microcode directly. MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L454-L464">only stores the address</a> of a palette and, in Mortal Kombat 4, of the light table. It ignores the microcode. This change copies the blocks when the game loads them. A short palette only replaces the colours that it contains.</p>
+<p>MAME draws quads in separate threads while the game goes on. Before new data is written to the texture memory, this change waits for all quads that still use the old data.</p>
+<h2 id="registers-0x50-to-0x56">Registers 0x50 to 0x56</h2>
+<p>The CPU reads and writes the texture memory and the frame buffer through registers 0xB0 to 0xB6. Commands can only reach registers 0x00 to 0x7F, so they use 0x50 to 0x56 instead. This change treats both as the same registers. MAME only <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L572-L574">copies writes from 0x52 to 0xB2</a>.</p>
+<h2 id="background">Background</h2>
+<p>MAME only fills the screen with the <a href="solid-colours.html">background</a> if register 0x80 has <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L580">one specific value</a>. This change draws the background whenever the game starts the fill with register 0x60. The picture stays the same, because register 0x80 always has this value when the games start a fill.</p>
+
+</main>
+</body></html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Mortal Kombat 4 changes for MAME</title>
+<style>
+body{display:flex;gap:2em;margin:0;font-family:system-ui,sans-serif}
+nav{flex:0 0 320px;position:sticky;top:0;height:100vh;overflow:auto;background:#f0f0f0;font-size:14px;line-height:1.35}
+nav a{display:flex;gap:10px;padding:8px 12px;background:#f0f0f0;color:#1b1b1b;text-decoration:none}
+nav b{flex:0 0 1.4em;text-align:right;font-weight:400;color:#595959}
+nav a:hover{background:#dcdcdc}
+nav a:focus-visible{outline:2px solid #2457c5;outline-offset:-2px}
+nav a[aria-current]{background:#2457c5;color:#fff}
+nav a[aria-current] b{color:inherit}
+nav hr{margin:12px;border:0;border-top:1px solid #b0b0b0}
+main{flex:1;min-width:0;padding:0 1em 2em 0;line-height:1.5}
+.toc{flex:0 0 170px;box-sizing:border-box;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;padding:24px 16px 0 0;font-size:14px;line-height:1.35}
+main:has(+.toc) figure:last-child{min-height:calc(100vh - 98px)}   /* so that the last heading can reach the top as well */
+.toc p{margin:0 0 6px;font-weight:700}
+.toc a{display:block;padding:6px 12px;border-left:2px solid #d0d0d0;color:#444;text-decoration:none}
+.toc a:hover{color:#1b1b1b;border-color:#767676}
+.toc div{display:none}
+.toc [aria-current]+div{display:block}
+.toc div a{padding:3px 8px 3px 26px;font-size:13px}
+.toc a[aria-current]{border-color:#2457c5;color:#2457c5;font-weight:600}
+h1{margin:20px 0 16px;line-height:1.2}
+h2{margin:28px 0 12px;font-size:22px;line-height:1.2}
+h3{margin:20px 0 8px;font-size:18px;line-height:1.2}
+h4{margin:16px 0 8px;font-size:16px;font-weight:400;line-height:1.2}
+p,pre,table,ul{margin:0 0 16px}
+h1+p{margin-bottom:28px}
+pre{background:#f0f0f0;padding:16px;font-size:14px;overflow:auto}
+table{border-collapse:collapse}
+th,td{text-align:left;font-weight:400;padding:6px 12px;border:1px solid #d0d0d0}
+.registers{width:100%;table-layout:fixed}
+.registers th{box-sizing:border-box}
+.registers th:nth-child(1){width:8%}
+.registers th:nth-child(2){width:20%}
+.registers th:nth-child(3){width:18%}
+.registers th:nth-child(4){width:15%}
+.registers th:nth-child(5){width:15%}
+.registers th:nth-child(6){width:14%}
+.used{font-weight:700}
+.unused{color:#767676}
+figure{margin:0 0 28px;max-width:1000px}
+.compare-controls{display:flex;gap:12px;align-items:center;padding:8px 0;font-size:14px}
+.compare-controls input{flex:1;min-width:0}
+.compare-controls p{flex:1;margin:0}
+.compare-controls button{display:flex;gap:7px;align-items:center;justify-content:center;width:84px;padding:4px 8px;font:inherit}
+.compare-controls .sound{width:36px;height:33px;padding:0}
+img-comparison-slider{display:block;width:100%;--divider-width:3px;--divider-shadow:0 0 5px #000}
+img-comparison-slider svg{filter:drop-shadow(0 0 3px #000)}
+img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image-rendering:pixelated}
+</style></head><body>
+<nav>
+<a href="index.html" aria-current=page><b></b><span>Overview</span></a>
+<a href="comparison-mortal-kombat-4.html"><b></b><span>Comparison - Mortal Kombat 4</span></a>
+<a href="comparison-invasion.html"><b></b><span>Comparison - Invasion</span></a>
+<a href="open-points.html"><b></b><span>Open points</span></a>
+<hr>
+<a href="commands.html"><b>1</b><span>Commands</span></a>
+<a href="projection.html"><b>2</b><span>Projection</span></a>
+<a href="rasterization.html"><b>3</b><span>Rasterization</span></a>
+<a href="culling.html"><b>4</b><span>Culling</span></a>
+<a href="depth.html"><b>5</b><span>Depth</span></a>
+<a href="textures.html"><b>6</b><span>Textures</span></a>
+<a href="blending.html"><b>7</b><span>Blending</span></a>
+<a href="lighting.html"><b>8</b><span>Lighting</span></a>
+<a href="fog.html"><b>9</b><span>Fog</span></a>
+<a href="solid-colours.html"><b>10</b><span>Solid colours</span></a>
+<a href="interrupt.html"><b>11</b><span>Interrupt</span></a>
+<a href="memory-access.html"><b>12</b><span>Memory access</span></a>
+<a href="game-speed.html"><b>13</b><span>Game speed</span></a>
+<a href="registers.html"><b>14</b><span>Registers</span></a>
+</nav>
+<script>document.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'})</script>
+<main>
+<h1>Overview</h1>
+<p>These pages explain changes to MAME's emulation of the Zeus chip, which draws the graphics of Mortal Kombat 4 and Invasion.</p>
+<p>In MAME, both games have no lighting and no fog, some textures are in the wrong place, and some colours are too bright. These changes correct this. Each page explains what MAME does now, what changes, and why.</p>
+<p>Only these two games are affected. Cruis'n Exotica and The Grid are in the same source file, but they use the later Zeus 2 chip, which has its own code.</p>
+<h2 id="how-it-was-checked">How it was checked</h2>
+<p>"Based on tests" on the other pages refers to these comparisons:</p>
+<ul>
+<li><b>Mortal Kombat 4, pictures:</b> Phil Bennett copied pictures from the memory of a real arcade machine (<a href="https://siliconpr0n.org/media/mtvre/2018-03-14_Reverse_Engineering_Zeus_Part_1.pdf">Reverse Engineering Midway Zeus, Part 1</a>). The same scenes were drawn with a separate renderer and compared with these pictures. This is how most of the rules on the other pages were found.</li>
+<li><b>Mortal Kombat 4, MAME:</b> MAME with these changes was compared with this renderer in 199 scenes. The only differences come from two mistakes in MAME's emulation of the processor and its timers, which these changes do not correct (see <a href="open-points.html">Open points</a>).</li>
+<li><b>Mortal Kombat 4, videos of real arcade machines:</b> they were used for what the pictures do not show. Examples are the limits for quads (see <a href="culling.html">Culling</a>), the 2-bit textures (see <a href="textures.html#2-bit-textures">Textures</a>), light that is too strong (see <a href="lighting.html">Lighting</a>), the <a href="blending.html#last-quad-of-an-object">last quad of an object</a>, the sky in the endings (see <a href="interrupt.html">Interrupt</a>), and the <a href="game-speed.html">speed</a>.</li>
+<li><b>Invasion:</b> no pictures from the memory of a machine were available. The fog, the lighting, the width of the picture and the edges of the quads were checked with <a href="https://web.archive.org/web/20011026151714/http://www.playmechanix.com:80/invasionscreens.htm">screenshots published by its developer, Play Mechanix, in 1999</a>. They are scaled down and only have 256 colours, so they show less detail. The gun flashes and the speed were checked with a video that was captured directly from a real machine.</li>
+</ul>
+<p>The pages say where something is assumed or could not be confirmed.</p>
+<h2 id="changes">Changes</h2>
+<table>
+<tr><th>What is different</th><th>Page</th></tr>
+<tr><td>Fighters, stages and logos are lit. In MAME, they always have full brightness.</td><td><a href="lighting.html">Lighting</a></td></tr>
+<tr><td>Nearly everything in Invasion and some scenery in Mortal Kombat 4 get darker with increasing depth.</td><td><a href="fog.html">Fog</a></td></tr>
+<tr><td>Rain and smoke in Mortal Kombat 4 are only half as bright.</td><td><a href="blending.html#additive-effects">Blending</a></td></tr>
+<tr><td>A white cloud in the endings of Jax and Jarek turns grey, as on the arcade hardware.</td><td><a href="blending.html#last-quad-of-an-object">Blending</a></td></tr>
+<tr><td>The backgrounds of Mortal Kombat 4 have the right colour. In MAME, they are up to twice as bright.</td><td><a href="solid-colours.html">Solid colours</a></td></tr>
+<tr><td>The sky in five endings of Mortal Kombat 4 has the right blue. The gun flashes of Invasion are no longer black.</td><td><a href="interrupt.html">Interrupt</a></td></tr>
+<tr><td>Textures are no longer shifted by half a texel or read in the wrong format.</td><td><a href="textures.html">Textures</a></td></tr>
+<tr><td>The picture is in the right place. In MAME, it is 1 to 2 pixels too far to the right.</td><td><a href="projection.html">Projection</a></td></tr>
+<tr><td>Thin quads have fewer gaps.</td><td><a href="rasterization.html">Rasterization</a></td></tr>
+<tr><td>A missing part of the sky in Invasion is back.</td><td><a href="culling.html#quads-that-face-away">Culling</a></td></tr>
+<tr><td>Quads that are too near, too far away, or turned away too far are left out.</td><td><a href="culling.html">Culling</a></td></tr>
+<tr><td>Some shadows and smoke in Mortal Kombat 4 have the right depth. In MAME, other quads hide a part of them.</td><td><a href="depth.html">Depth</a></td></tr>
+<tr><td>Both games run about 0.5% slower, as on the arcade hardware.</td><td><a href="game-speed.html">Game speed</a></td></tr>
+<tr><td>The intro of Mortal Kombat 4 starts 17 frames earlier, because the game no longer loads three pieces of data twice.</td><td><a href="memory-access.html">Memory access</a></td></tr>
+<tr><td>MAME reads from the microcode what a command does. Before, it had a fixed list.</td><td><a href="commands.html">Commands</a></td></tr>
+</table>
+<p><a href="registers.html">Registers</a> lists all known registers of the Zeus chip, with their use before and after these changes.</p>
+<h2 id="about-these-pages">About these pages</h2>
+<p>The research and the text on these pages were made with AI (Claude). The videos on <a href="comparison-mortal-kombat-4.html">Comparison - Mortal Kombat 4</a> and <a href="comparison-invasion.html">Comparison - Invasion</a> come from MAME itself, without and with these changes.</p>
+<p>The changes were tested with version 3.0 of Mortal Kombat 4 and version 5.0 of Invasion. All links to MAME's code show the version these changes are based on.</p>
+<p>Saved states from before these changes cannot be loaded, because saved states now contain more data.</p>
+</main>
+</body></html>
