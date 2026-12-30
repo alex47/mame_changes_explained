@@ -80,7 +80,7 @@ img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image
 <h1>Culling</h1>
 <p>MAME draws some quads that the Zeus chip leaves out, for example pieces of the floor right in front of the camera or walls at the edge of the screen. It also leaves out a few that the Zeus chip draws, for example a part of the sky in Invasion. This change corrects both. In Mortal Kombat 4, the gaps where quads are left out also appear on the arcade hardware.</p>
 <p>Depends on: <a href="rasterization.html">Rasterization</a></p>
-<p>In the changed code: <a href="https://github.com/alex47/mame/blob/c91f8a38051d8378230ed626b897ddaed5c53d4d/src/mame/williams/midzeus_v.cpp#L1126-L1203"><code>zeus_draw_quad</code></a></p>
+<p>In the changed code: <a href="https://github.com/alex47/mame/blob/dcaee0a1db44cb13b70fffd7e9f8327dbea482a3/src/mame/williams/midzeus_v.cpp#L1125-L1203"><code>zeus_draw_quad</code></a></p>
 <h2 id="quads-that-face-away">Quads that face away</h2>
 <p>MAME <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1099-L1116">leaves out quads that face away from the camera</a>, based on the quad normal and the first vertex. Based on <a href="index.html#how-it-was-checked">tests</a>, the Zeus chip does not make this check. Most of these quads are left out by the next check anyway. The others are processed like all quads: seen from behind, the left and right edges are swapped, so nearly all of the rows are empty (see <a href="rasterization.html#covered-pixels">Rasterization</a>).</p>
 <p>The result differs from MAME's, for example in these cases:</p>

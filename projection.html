@@ -79,7 +79,7 @@ img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image
 <main>
 <h1>Projection</h1>
 <p>In MAME, the picture is 1 to 2 pixels too far to the right, and some edges are in the wrong row or column. This change calculates the same positions as the Zeus chip.</p>
-<p>In the changed code: <a href="https://github.com/alex47/mame/blob/c91f8a38051d8378230ed626b897ddaed5c53d4d/src/mame/williams/midzeus_v.cpp#L1126-L1203"><code>zeus_draw_quad</code></a>, <a href="https://github.com/alex47/mame/blob/c91f8a38051d8378230ed626b897ddaed5c53d4d/src/mame/williams/midzeus_v.cpp#L995-L1008"><code>zeus_reciprocal</code></a></p>
+<p>In the changed code: <a href="https://github.com/alex47/mame/blob/dcaee0a1db44cb13b70fffd7e9f8327dbea482a3/src/mame/williams/midzeus_v.cpp#L1125-L1203"><code>zeus_draw_quad</code></a>, <a href="https://github.com/alex47/mame/blob/dcaee0a1db44cb13b70fffd7e9f8327dbea482a3/src/mame/williams/midzeus_v.cpp#L994-L1007"><code>zeus_reciprocal</code></a></p>
 <h2 id="centre-of-the-screen">Centre of the screen</h2>
 <p>MAME uses <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1161-L1162">a fixed centre</a> of 200.5 for x and 128.5 for y. The game sends the centre in <a href="registers.html#0x78">registers 0x78 and 0x7A</a>, and based on <a href="index.html#how-it-was-checked">tests</a>, the Zeus chip uses these values:</p>
 <table>

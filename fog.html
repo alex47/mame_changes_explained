@@ -81,7 +81,7 @@ img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image
 <p>Fog is still a <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1431">TODO in MAME's code</a>. Phil Bennett, who tested the Zeus chip on a real arcade machine, also lists it among the things that MAME does not get right (<a href="https://siliconpr0n.org/media/mtvre/2018-03-14_Reverse_Engineering_Zeus_Part_1.pdf#page=4">Reverse Engineering Midway Zeus, page 4</a>).</p>
 <p>In MAME, quads have the same brightness at any depth. This change makes them fade to black with increasing depth.</p>
 <p>Depends on: <a href="blending.html">Blending</a></p>
-<p>In the changed code: <a href="https://github.com/alex47/mame/blob/c91f8a38051d8378230ed626b897ddaed5c53d4d/src/mame/williams/midzeus_v.cpp#L1527-L1612"><code>render_poly</code></a></p>
+<p>In the changed code: <a href="https://github.com/alex47/mame/blob/dcaee0a1db44cb13b70fffd7e9f8327dbea482a3/src/mame/williams/midzeus_v.cpp#L1527-L1612"><code>render_poly</code></a></p>
 <h2 id="fog-factor">Fog factor</h2>
 <p>Based on <a href="index.html#how-it-was-checked">tests</a>, the Zeus chip multiplies the colour of each pixel by a fog factor, which is calculated from the <a href="https://github.com/mamedev/mame/blob/5b56a9f033341e0ff61d4ef9fe0f0246e0b53de2/src/mame/williams/midzeus_v.cpp#L1303-L1313">depth of the pixel</a>. It is 255 for the nearest pixels and 0 for the furthest:</p>
 <pre>fog_factor = 255 - depth / 128    // rounded down after dividing</pre>

@@ -80,7 +80,7 @@ img-comparison-slider canvas{display:block;width:100%;aspect-ratio:800/512;image
 <h1>Solid colours</h1>
 <p>Some quads have no texture, only a single colour, for example the health bars and the background. MAME draws this colour exactly as the game sends it. The Zeus chip changes its brightness first. In MAME, the background of Mortal Kombat 4 is therefore too bright.</p>
 <p>Depends on: <a href="blending.html">Blending</a></p>
-<p>In the changed code: <a href="https://github.com/alex47/mame/blob/c91f8a38051d8378230ed626b897ddaed5c53d4d/src/mame/williams/midzeus_v.cpp#L1041-L1051"><code>set_solid_color</code></a>, <a href="https://github.com/alex47/mame/blob/c91f8a38051d8378230ed626b897ddaed5c53d4d/src/mame/williams/midzeus_v.cpp#L1207-L1229"><code>zeus_fill_screen</code></a></p>
+<p>In the changed code: <a href="https://github.com/alex47/mame/blob/dcaee0a1db44cb13b70fffd7e9f8327dbea482a3/src/mame/williams/midzeus_v.cpp#L1040-L1050"><code>set_solid_color</code></a>, <a href="https://github.com/alex47/mame/blob/dcaee0a1db44cb13b70fffd7e9f8327dbea482a3/src/mame/williams/midzeus_v.cpp#L1207-L1229"><code>zeus_fill_screen</code></a></p>
 <h2 id="brightness">Brightness</h2>
 <p>Based on <a href="index.html#how-it-was-checked">tests</a>, the Zeus chip calculates the brightness of a solid colour in two parts:</p>
 <ol>
